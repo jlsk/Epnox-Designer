@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clean Anime Monster Prompt Generator</title>
+<style>
+  :root {
+    --bg: #0f0f13;
+    --card: #1a1a22;
+    --border: #2a2a36;
+    --text: #e8e8ef;
+    --muted: #9a9ab0;
+    --accent: #7c5cff;
+    --accent-hover: #6a4be8;
+    --success: #2ecc71;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px;
+  }
+  .container {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+  .subtitle {
+    color: var(--muted);
+    margin-bottom: 24px;
+    font-size: 0.95rem;
+  }
+  .form-grid {
+    display: grid;
+    gap: 20px;
+  }
+  label.section {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .radio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px 12px;
+  }
+  .radio-grid label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.92rem;
+    color: var(--text);
+    cursor: pointer;
+    margin: 0;
+    padding: 6px 4px;
+    border-radius: 6px;
+  }
+  .radio-grid label:hover {
+    background: rgba(124, 92, 255, 0.08);
+  }
+  .radio-grid input {
+    width: auto;
+    accent-color: var(--accent);
+    margin: 0;
+  }
+  .height-display {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-top: 8px;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    height: 6px;
+  }
+  input[type="text"] {
+    width: 100%;
+    padding: 12px 14px;
+    background: #121218;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 1rem;
+    outline: none;
+  }
+  input[type="text"]:focus {
+    border-color: var(--accent);
+  }
+  .check-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    margin-top: 4px;
+  }
+  .check-group label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    color: var(--text);
+    cursor: pointer;
+    margin: 0;
+  }
+  .prompt-box {
+    margin-top: 28px;
+    background: #121218;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .prompt-box label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  textarea {
+    width: 100%;
+    min-height: 200px;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    resize: vertical;
+    outline: none;
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  button {
+    flex: 1;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s ease;
+  }
+  .copy-btn {
+    background: var(--accent);
+    color: white;
+  }
+  .copy-btn:hover { background: var(--accent-hover); }
+  .copy-btn.copied {
+    background: var(--success);
+  }
+  .reset-btn {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .reset-btn:hover { color: var(--text); }
+  .hint {
+    margin-top: 16px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  .section-title {
+    font-size: 0.95rem;
+    color: var(--accent);
+    margin: 16px 0 4px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Monster Generator</h1>
+  <p class="subtitle">Select options → copy the full Grok Imagine prompt</p>
+
+  <div class="form-grid">
+    <div>
+      <label class="section">Image Style</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="style" value="Clean anime monster design, high quality, detailed, clean lineart, minimal skin detail, smooth surfaces, simple shading" checked> Clean Anime</label>
+        <label><input type="radio" name="style" value="High quality anime concept art, detailed, vibrant colors, clean lineart"> Concept Art Anime</label>
+        <label><input type="radio" name="style" value="Semi-realistic anime style, highly detailed, soft lighting, realistic proportions"> Semi-Realistic Anime</label>
+        <label><input type="radio" name="style" value="Soft painterly anime style, detailed, gentle lighting, artistic"> Painterly Anime</label>
+        <label><input type="radio" name="style" value="Cel-shaded anime style, bold lines, vibrant colors, game character"> Cel-Shaded Anime</label>
+        <label><input type="radio" name="style" value="Modern anime key visual style, highly detailed, cinematic lighting"> Key Visual Anime</label>
+        <label><input type="radio" name="style" value="Studio Ghibli inspired anime style, soft, detailed, warm lighting"> Ghibli-Inspired</label>
+        <label><input type="radio" name="style" value="Detailed anime monster sheet style, clean, consistent design"> Monster Sheet Style</label>
+        <label><input type="radio" name="style" value="Highly realistic creature, photorealistic proportions, natural textures, detailed features"> Realistic Creature</label>
+        <label><input type="radio" name="style" value="Cute chibi monster style, big head, small body, adorable proportions, clean lineart"> Cute Chibi Monster</label>
+        <label><input type="radio" name="style" value="Pixel art style, retro 16-bit, crisp pixels, game sprite aesthetic"> Pixel Art</label>
+        <label><input type="radio" name="style" value="Stumpy pixel art style, short stubby proportions, big head small body, retro 16-bit, crisp pixels"> Stumpy Pixel Art</label>
+        <label><input type="radio" name="style" value="Authentic SNES 16-bit pixel sprite art, 4bpp limited 15-color palette plus transparency, super deformed proportions, strong silhouette, cluster shading, dark outlines, no anti-aliasing, crisp pixels, Final Fantasy VI style JRPG monster sprites"> Pixel Sprite Art</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Monster Type</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="type" value="beast" checked> Beast</label>
+        <label><input type="radio" name="type" value="dragon"> Dragon</label>
+        <label><input type="radio" name="type" value="demon"> Demon</label>
+        <label><input type="radio" name="type" value="elemental"> Elemental</label>
+        <label><input type="radio" name="type" value="undead"> Undead</label>
+        <label><input type="radio" name="type" value="insectoid"> Insectoid</label>
+        <label><input type="radio" name="type" value="plant"> Plant</label>
+        <label><input type="radio" name="type" value="aquatic"> Aquatic</label>
+        <label><input type="radio" name="type" value="avian"> Avian</label>
+        <label><input type="radio" name="type" value="construct"> Construct</label>
+        <label><input type="radio" name="type" value="aberration"> Aberration</label>
+        <label><input type="radio" name="type" value="slime"> Slime</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Size</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="size" value="tiny"> Tiny</label>
+        <label><input type="radio" name="size" value="small"> Small</label>
+        <label><input type="radio" name="size" value="medium" checked> Medium</label>
+        <label><input type="radio" name="size" value="large"> Large</label>
+        <label><input type="radio" name="size" value="huge"> Huge</label>
+        <label><input type="radio" name="size" value="gargantuan"> Gargantuan</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Body Build</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="body" value="slender"> Slender</label>
+        <label><input type="radio" name="body" value="lean"> Lean</label>
+        <label><input type="radio" name="body" value="muscular" checked> Muscular</label>
+        <label><input type="radio" name="body" value="bulky"> Bulky</label>
+        <label><input type="radio" name="body" value="stocky"> Stocky</label>
+        <label><input type="radio" name="body" value="emaciated"> Emaciated</label>
+        <label><input type="radio" name="body" value="amorphous"> Amorphous</label>
+      </div>
+    </div>
+
+    <p class="section-title">Features</p>
+
+    <div>
+      <label class="section">Primary Color</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="color" value="red" checked> Red</label>
+        <label><input type="radio" name="color" value="blue"> Blue</label>
+        <label><input type="radio" name="color" value="green"> Green</label>
+        <label><input type="radio" name="color" value="purple"> Purple</label>
+        <label><input type="radio" name="color" value="black"> Black</label>
+        <label><input type="radio" name="color" value="white"> White</label>
+        <label><input type="radio" name="color" value="brown"> Brown</label>
+        <label><input type="radio" name="color" value="gray"> Gray</label>
+        <label><input type="radio" name="color" value="orange"> Orange</label>
+        <label><input type="radio" name="color" value="yellow"> Yellow</label>
+        <label><input type="radio" name="color" value="multicolor"> Multicolor</label>
+      </div>
+      <div style="margin-top: 8px;">
+        <label style="font-size: 0.85rem; color: var(--muted);">Custom Primary Color</label>
+        <input type="color" id="colorPicker" value="#8b0000" style="width: 60px; height: 36px; border: none; background: transparent; cursor: pointer;">
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Eyes</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="eyes" value="glowing red" checked> Glowing Red</label>
+        <label><input type="radio" name="eyes" value="glowing yellow"> Glowing Yellow</label>
+        <label><input type="radio" name="eyes" value="solid black"> Solid Black</label>
+        <label><input type="radio" name="eyes" value="multiple eyes"> Multiple Eyes</label>
+        <label><input type="radio" name="eyes" value="no eyes"> No Eyes</label>
+        <label><input type="radio" name="eyes" value="slit pupils"> Slit Pupils</label>
+        <label><input type="radio" name="eyes" value="compound eyes"> Compound Eyes</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Special Features</label>
+      <div class="check-group">
+        <label><input type="checkbox" id="horns"> Horns</label>
+        <label><input type="checkbox" id="wings"> Wings</label>
+        <label><input type="checkbox" id="tail"> Tail</label>
+        <label><input type="checkbox" id="claws"> Sharp Claws</label>
+        <label><input type="checkbox" id="fangs"> Fangs</label>
+        <label><input type="checkbox" id="spikes"> Spikes</label>
+        <label><input type="checkbox" id="scales"> Scales</label>
+        <label><input type="checkbox" id="fur"> Fur</label>
+        <label><input type="checkbox" id="tentacles"> Tentacles</label>
+        <label><input type="checkbox" id="armor"> Natural Armor</label>
+      </div>
+    </div>
+
+    <p class="section-title">Pose & View</p>
+
+    <div>
+      <label class="section">Stance / Pose</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="pose" value="standing pose" checked> Standing</label>
+        <label><input type="radio" name="pose" value="aggressive stance"> Aggressive</label>
+        <label><input type="radio" name="pose" value="ready to attack"> Ready to Attack</label>
+        <label><input type="radio" name="pose" value="roaring pose"> Roaring</label>
+        <label><input type="radio" name="pose" value="crouched pose"> Crouched</label>
+        <label><input type="radio" name="pose" value="flying pose"> Flying</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">View / Angle</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="view" value="three-quarter angle" checked> Three-Quarter</label>
+        <label><input type="radio" name="view" value="front view"> Front</label>
+        <label><input type="radio" name="view" value="side view"> Side</label>
+        <label><input type="radio" name="view" value="back view"> Back</label>
+        <label><input type="radio" name="view" value="front view, side view, and back view character turnaround"> Turnaround (Front/Side/Back)</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Layered Output</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="layers" value="" checked> Single Image</label>
+        <label><input type="radio" name="layers" value=", generate as individual separate layers on transparent background: base body layer, hair layer, clothing layer, accessories layer, so each can be used independently"> Separate Layers</label>
+        <label><input type="radio" name="layers" value=", generate as individual separate layers on transparent background with clear separation: body base, hair, clothing, armor, accessories, effects, each as its own isolated layer"> Detailed Separate Layers</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Optional Details</label>
+      <div class="check-group">
+        <label><input type="checkbox" id="freckles"> Freckles</label>
+        <label><input type="checkbox" id="scar"> Small Scar</label>
+        <label><input type="checkbox" id="glasses"> Glasses</label>
+        <label><input type="checkbox" id="earrings"> Earrings</label>
+        <label><input type="checkbox" id="tattoo"> Small Tattoo</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Extra Custom Details (optional)</label>
+      <input type="text" id="custom" placeholder="e.g. sharp jawline, silver necklace, heterochromia">
+    </div>
+  </div>
+
+  <div class="prompt-box">
+    <label>Generated Prompt</label>
+    <textarea id="prompt" readonly></textarea>
+    <div class="actions">
+      <button class="copy-btn" id="copyBtn">Copy Prompt</button>
+      <button class="reset-btn" id="resetBtn">Reset</button>
+    </div>
+  </div>
+
+  <p class="hint">Open this HTML file in any browser. No internet required.</p>
+</div>
+
+<script>
+const customEl = document.getElementById('custom');
+const colorPicker = document.getElementById('colorPicker');
+const promptEl = document.getElementById('prompt');
+const copyBtn = document.getElementById('copyBtn');
+const resetBtn = document.getElementById('resetBtn');
+
+function getRadio(name) {
+  const el = document.querySelector(`input[name="${name}"]:checked`);
+  return el ? el.value : '';
+}
+
+function generatePrompt() {
+  const style = getRadio('style');
+  const type = getRadio('type');
+  const size = getRadio('size');
+  const body = getRadio('body');
+  const color = getRadio('color');
+  const colorHex = colorPicker.value;
+  const eyes = getRadio('eyes');
+  const pose = getRadio('pose');
+  const view = getRadio('view');
+  const layers = getRadio('layers');
+  const custom = customEl.value.trim();
+
+  const features = [];
+  if (document.getElementById('horns').checked) features.push('horns');
+  if (document.getElementById('wings').checked) features.push('wings');
+  if (document.getElementById('tail').checked) features.push('tail');
+  if (document.getElementById('claws').checked) features.push('sharp claws');
+  if (document.getElementById('fangs').checked) features.push('fangs');
+  if (document.getElementById('spikes').checked) features.push('spikes');
+  if (document.getElementById('scales').checked) features.push('scales');
+  if (document.getElementById('fur').checked) features.push('fur');
+  if (document.getElementById('tentacles').checked) features.push('tentacles');
+  if (document.getElementById('armor').checked) features.push('natural armor');
+
+  const featuresText = features.length ? ', with ' + features.join(', ') : '';
+  const customText = custom ? ', ' + custom : '';
+
+  const prompt = `${style}, soft studio lighting, full body view, ${view}, ${pose}, plain white background, ${size} ${type} monster, ${body} body build, primary color ${color} (exact color ${colorHex}), ${eyes} eyes${featuresText}${customText}, clear view of features and proportions, monster concept art, sharp focus, 8k${layers}`;
+
+  promptEl.value = prompt;
+}
+
+function copyPrompt() {
+  promptEl.select();
+  promptEl.setSelectionRange(0, 99999);
+  navigator.clipboard.writeText(promptEl.value).then(() => {
+    const original = copyBtn.textContent;
+    copyBtn.textContent = 'Copied!';
+    copyBtn.classList.add('copied');
+    setTimeout(() => {
+      copyBtn.textContent = original;
+      copyBtn.classList.remove('copied');
+    }, 1800);
+  });
+}
+
+function resetForm() {
+  document.querySelector('input[name="style"][value="Clean anime monster design, high quality, detailed, clean lineart, minimal skin detail, smooth surfaces, simple shading"]').checked = true;
+  document.querySelector('input[name="type"][value="beast"]').checked = true;
+  document.querySelector('input[name="size"][value="medium"]').checked = true;
+  document.querySelector('input[name="body"][value="muscular"]').checked = true;
+  document.querySelector('input[name="color"][value="red"]').checked = true;
+  document.querySelector('input[name="eyes"][value="glowing red"]').checked = true;
+  document.querySelector('input[name="pose"][value="standing pose"]').checked = true;
+  document.querySelector('input[name="view"][value="three-quarter angle"]').checked = true;
+  document.querySelector('input[name="layers"][value=""]').checked = true;
+  customEl.value = '';
+  colorPicker.value = '#8b0000';
+  ['horns','wings','tail','claws','fangs','spikes','scales','fur','tentacles','armor'].forEach(id => {
+    document.getElementById(id).checked = false;
+  });
+  generatePrompt();
+}
+
+// Listeners
+document.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener('change', generatePrompt));
+customEl.addEventListener('input', generatePrompt);
+colorPicker.addEventListener('input', generatePrompt);
+['horns','wings','tail','claws','fangs','spikes','scales','fur','tentacles','armor'].forEach(id => {
+  document.getElementById(id).addEventListener('change', generatePrompt);
+});
+
+copyBtn.addEventListener('click', copyPrompt);
+resetBtn.addEventListener('click', resetForm);
+
+generatePrompt();
+</script>
+</body>
+</html>
