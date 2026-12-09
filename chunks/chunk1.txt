@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anime Character Prompt Generator</title>
+<style>
+  :root {
+    --bg: #0f0f13;
+    --card: #1a1a22;
+    --border: #2a2a36;
+    --text: #e8e8ef;
+    --muted: #9a9ab0;
+    --accent: #7c5cff;
+    --accent-hover: #6a4be8;
+    --success: #2ecc71;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px;
+  }
+  .container {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+  .subtitle {
+    color: var(--muted);
+    margin-bottom: 24px;
+    font-size: 0.95rem;
+  }
+  .form-grid {
+    display: grid;
+    gap: 20px;
+  }
+  label.section {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .radio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px 12px;
+  }
+  .radio-grid label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.92rem;
+    color: var(--text);
+    cursor: pointer;
+    margin: 0;
+    padding: 6px 4px;
+    border-radius: 6px;
+  }
+  .radio-grid label:hover {
+    background: rgba(124, 92, 255, 0.08);
+  }
+  .radio-grid input {
+    width: auto;
+    accent-color: var(--accent);
+    margin: 0;
+  }
+  .height-display {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-top: 8px;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    height: 6px;
+  }
+  input[type="text"] {
+    width: 100%;
+    padding: 12px 14px;
+    background: #121218;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 1rem;
+    outline: none;
+  }
+  input[type="text"]:focus {
+    border-color: var(--accent);
+  }
+  .check-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    margin-top: 4px;
+  }
+  .check-group label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    color: var(--text);
+    cursor: pointer;
+    margin: 0;
+  }
+  .prompt-box {
+    margin-top: 28px;
+    background: #121218;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .prompt-box label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  textarea {
+    width: 100%;
+    min-height: 200px;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    resize: vertical;
+    outline: none;
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  button {
+    flex: 1;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s ease;
+  }
+  .copy-btn {
+    background: var(--accent);
+    color: white;
+  }
+  .copy-btn:hover { background: var(--accent-hover); }
+  .copy-btn.copied {
+    background: var(--success);
+  }
+  .reset-btn {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .reset-btn:hover { color: var(--text); }
+  .hint {
+    margin-top: 16px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  .section-title {
+    font-size: 0.95rem;
+    color: var(--accent);
+    margin: 16px 0 4px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Anime Character Prompt Generator</h1>
+  <p class="subtitle">Select options → copy the full Grok Imagine prompt</p>
+
+  <div class="form-grid">
+    <div>
+      <label class="section">Image Style</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="style" value="Anime character design, high quality, detailed, clean lineart" checked> Clean Anime</label>
+        <label><input type="radio" name="style" value="High quality anime concept art, detailed, vibrant colors, clean lineart"> Concept Art Anime</label>
+        <label><input type="radio" name="style" value="Semi-realistic anime style, highly detailed, soft lighting, realistic proportions"> Semi-Realistic Anime</label>
+        <label><input type="radio" name="style" value="Soft painterly anime style, detailed, gentle lighting, artistic"> Painterly Anime</label>
+        <label><input type="radio" name="style" value="Cel-shaded anime style, bold lines, vibrant colors, game character"> Cel-Shaded Anime</label>
+        <label><input type="radio" name="style" value="Modern anime key visual style, highly detailed, cinematic lighting"> Key Visual Anime</label>
+        <label><input type="radio" name="style" value="Studio Ghibli inspired anime style, soft, detailed, warm lighting"> Ghibli-Inspired</label>
+        <label><input type="radio" name="style" value="Detailed anime character sheet style, clean, consistent design"> Character Sheet Style</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Gender</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="gender" value="male" checked> Male</label>
+        <label><input type="radio" name="gender" value="female"> Female</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Apparent Age</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="age" value="child"> Child</label>
+        <label><input type="radio" name="age" value="teen"> Teen</label>
+        <label><input type="radio" name="age" value="late teens"> Late Teens</label>
+        <label><input type="radio" name="age" value="young adult" checked> Young Adult</label>
+        <label><input type="radio" name="age" value="adult"> Adult</label>
+        <label><input type="radio" name="age" value="mature adult"> Mature Adult</label>
+        <label><input type="radio" name="age" value="old"> Old</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Height</label>
+      <input type="range" id="height" min="36" max="90" value="66" step="1">
+      <div class="height-display" id="heightDisplay">5'6"</div>
+    </div>
+
+    <div>
+      <label class="section">Body Size / Build</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="body" value="slim"> Slim</label>
+        <label><input type="radio" name="body" value="lean"> Lean</label>
+        <label><input type="radio" name="body" value="athletic" checked> Athletic</label>
+        <label><input type="radio" name="body" value="muscular"> Muscular</label>
+        <label><input type="radio" name="body" value="highly muscular"> Highly Muscular</label>
+        <label><input type="radio" name="body" value="stocky"> Stocky</label>
+        <label><input type="radio" name="body" value="petite"> Petite</label>
+        <label><input type="radio" name="body" value="curvy"> Curvy</label>
+        <label><input type="radio" name="body" value="broad"> Broad</label>
+        <label><input type="radio" name="body" value="slender"> Slender</label>
+      </div>
+    </div>
+
+    <p class="section-title">Appearance</p>
+
+    <div>
+      <label class="section">Skin Tone</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="skin" value="pale"> Pale</label>
+        <label><input type="radio" name="skin" value="fair"> Fair</label>
+        <label><input type="radio" name="skin" value="light"> Light</label>
+        <label><input type="radio" name="skin" value="medium" checked> Medium</label>
+        <label><input type="radio" name="skin" value="tan"> Tan</label>
+        <label><input type="radio" name="skin" value="olive"> Olive</label>
+        <label><input type="radio" name="skin" value="brown"> Brown</label>
+        <label><input type="radio" name="skin" value="dark brown"> Dark Brown</label>
+        <label><input type="radio" name="skin" value="dark"> Dark</label>
+        <label><input type="radio" name="skin" value="deep"> Deep</label>
+      </div>
+      <div style="margin-top: 8px;">
+        <label style="font-size: 0.85rem; color: var(--muted);">Custom Skin Color</label>
+        <input type="color" id="skinPicker" value="#c68642" style="width: 60px; height: 36px; border: none; background: transparent; cursor: pointer;">
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Eye Color</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="eyes" value="brown" checked> Brown</label>
+        <label><input type="radio" name="eyes" value="dark brown"> Dark Brown</label>
+        <label><input type="radio" name="eyes" value="black"> Black</label>
+        <label><input type="radio" name="eyes" value="blue"> Blue</label>
+        <label><input type="radio" name="eyes" value="light blue"> Light Blue</label>
+        <label><input type="radio" name="eyes" value="green"> Green</label>
+        <label><input type="radio" name="eyes" value="hazel"> Hazel</label>
+        <label><input type="radio" name="eyes" value="amber"> Amber</label>
+        <label><input type="radio" name="eyes" value="gray"> Gray</label>
+        <label><input type="radio" name="eyes" value="violet"> Violet</label>
+        <label><input type="radio" name="eyes" value="red"> Red</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Facial Expression</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="expression" value="neutral" checked> Neutral</label>
+        <label><input type="radio" name="expression" value="calm"> Calm</label>
+        <label><input type="radio" name="expression" value="slight smile"> Slight Smile</label>
+        <label><input type="radio" name="expression" value="confident"> Confident</label>
+        <label><input type="radio" name="expression" value="serious"> Serious</label>
+        <label><input type="radio" name="expression" value="determined"> Determined</label>
+        <label><input type="radio" name="expression" value="gentle"> Gentle</label>
+        <label><input type="radio" name="expression" value="intense"> Intense</label>
+        <label><input type="radio" name="expression" value="smirking"> Smirking</label>
+        <label><input type="radio" name="expression" value="cold"> Cold</label>
+        <label><input type="radio" name="expression" value="kind"> Kind</label>
+        <label><input type="radio" name="expression" value="stoic"> Stoic</label>
+        <label><input type="radio" name="expression" value="playful"> Playful</label>
+      </div>
+    </div>
+
+    <p class="section-title">Hair</p>
+
+    <div>
+      <label class="section">Hair Color</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="hairColor" value="black" checked> Black</label>
+        <label><input type="radio" name="hairColor" value="dark brown"> Dark Brown</label>
+        <label><input type="radio" name="hairColor" value="brown"> Brown</label>
+        <label><input type="radio" name="hairColor" value="light brown"> Light Brown</label>
+        <label><input type="radio" name="hairColor" value="blonde"> Blonde</label>
+        <label><input type="radio" name="hairColor" value="platinum blonde"> Platinum Blonde</label>
+        <label><input type="radio" name="hairColor" value="silver"> Silver</label>
+        <label><input type="radio" name="hairColor" value="white"> White</label>
+        <label><input type="radio" name="hairColor" value="red"> Red</label>
+        <label><input type="radio" name="hairColor" value="auburn"> Auburn</label>
+        <label><input type="radio" name="hairColor" value="blue"> Blue</label>
+        <label><input type="radio" name="hairColor" value="pink"> Pink</label>
+      </div>
+      <div style="margin-top: 8px;">
+        <label style="font-size: 0.85rem; color: var(--muted);">Custom Hair Color</label>
+        <input type="color" id="hairPicker" value="#000000" style="width: 60px; height: 36px; border: none; background: transparent; cursor: pointer;">
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Hair Length</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="hairLength" value="very short"> Very Short</label>
+        <label><input type="radio" name="hairLength" value="short" checked> Short</label>
+        <label><input type="radio" name="hairLength" value="medium length"> Medium Length</label>
+        <label><input type="radio" name="hairLength" value="shoulder length"> Shoulder Length</label>
+        <label><input type="radio" name="hairLength" value="long"> Long</label>
+        <label><input type="radio" name="hairLength" value="very long"> Very Long</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Hair Type / Style</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="hairType" value="straight" checked> Straight</label>
+        <label><input type="radio" name="hairType" value="wavy"> Wavy</label>
+        <label><input type="radio" name="hairType" value="curly"> Curly</label>
+        <label><input type="radio" name="hairType" value="messy"> Messy</label>
+        <label><input type="radio" name="hairType" value="spiky"> Spiky</label>
+        <label><input type="radio" name="hairType" value="ponytail"> Ponytail</label>
+        <label><input type="radio" name="hairType" value="high ponytail"> High Ponytail</label>
+        <label><input type="radio" name="hairType" value="braided"> Braided</label>
+        <label><input type="radio" name="hairType" value="tied back"> Tied Back</label>
+        <label><input type="radio" name="hairType" value="loose"> Loose</label>
+        <label><input type="radio" name="hairType" value="with bangs"> With Bangs</label>
+      </div>
+    </div>
+
+    <p class="section-title">Clothing & Pose</p>
+
+    <div>
+      <label class="section">Clothing Type</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="clothing" value="simple light clothing (tunic and pants)" checked> Simple Tunic & Pants</label>
+        <label><input type="radio" name="clothing" value="simple light clothing (simple dress)"> Simple Dress</label>
+        <label><input type="radio" name="clothing" value="simple traveler clothes"> Traveler Clothes</label>
+        <label><input type="radio" name="clothing" value="light adventurer outfit"> Light Adventurer Outfit</label>
+        <label><input type="radio" name="clothing" value="plain civilian clothes"> Plain Civilian Clothes</label>
+        <label><input type="radio" name="clothing" value="simple robes"> Simple Robes</label>
+        <label><input type="radio" name="clothing" value="hooded cloak over simple clothes"> Hooded Cloak</label>
+        <label><input type="radio" name="clothing" value="light leather armor"> Light Leather Armor</label>
+        <label><input type="radio" name="clothing" value="casual shirt and pants"> Casual Shirt & Pants</label>
+        <label><input type="radio" name="clothing" value="simple formal clothes"> Simple Formal Clothes</label>
+        <label><input type="radio" name="clothing" value="layered traveler outfit with vest"> Layered Traveler Outfit</label>
+        <label><input type="radio" name="clothing" value="sleeveless top and pants"> Sleeveless Top & Pants</label>
+        <label><input type="radio" name="clothing" value="simple kimono-style clothing"> Simple Kimono Style</label>
+        <label><input type="radio" name="clothing" value="basic tunic with belt"> Basic Tunic with Belt</label>
+        <label><input type="radio" name="clothing" value="elegant noble robes"> Elegant Noble Robes</label>
+        <label><input type="radio" name="clothing" value="luxurious royal attire with gold embroidery"> Luxurious Royal Attire</label>
+        <label><input type="radio" name="clothing" value="ornate ceremonial robes"> Ornate Ceremonial Robes</label>
+        <label><input type="radio" name="clothing" value="fine silk noble clothing"> Fine Silk Noble Clothing</label>
+        <label><input type="radio" name="clothing" value="regal formal suit with cape"> Regal Formal Suit with Cape</label>
+        <label><input type="radio" name="clothing" value="elaborate royal gown"> Elaborate Royal Gown</label>
+        <label><input type="radio" name="clothing" value="wealthy merchant clothing with jewelry"> Wealthy Merchant Clothing</label>
+        <label><input type="radio" name="clothing" value="high-class aristocratic outfit"> High-Class Aristocratic Outfit</label>
+        <label><input type="radio" name="clothing" value="opulent velvet and gold clothing"> Opulent Velvet & Gold Clothing</label>
+        <label><input type="radio" name="clothing" value="princely attire with decorative armor accents"> Princely Attire</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Stance / Pose</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="pose" value="standing pose" checked> Standing</label>
+        <label><input type="radio" name="pose" value="relaxed standing pose"> Relaxed Standing</label>
+        <label><input type="radio" name="pose" value="confident standing pose"> Confident Standing</label>
+        <label><input type="radio" name="pose" value="ready stance"> Ready Stance</label>
+        <label><input type="radio" name="pose" value="slightly angled stance"> Slightly Angled</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">View / Angle</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="view" value="three-quarter angle" checked> Three-Quarter</label>
+        <label><input type="radio" name="view" value="front view"> Front</label>
+        <label><input type="radio" name="view" value="side view"> Side</label>
+        <label><input type="radio" name="view" value="back view"> Back</label>
+        <label><input type="radio" name="view" value="front view, side view, and back view character turnaround"> Turnaround (Front/Side/Back)</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Optional Details</label>
+      <div class="check-group">
+        <label><input type="checkbox" id="freckles"> Freckles</label>
+        <label><input type="checkbox" id="scar"> Small Scar</label>
+        <label><input type="checkbox" id="glasses"> Glasses</label>
+        <label><input type="checkbox" id="earrings"> Earrings</label>
+        <label><input type="checkbox" id="tattoo"> Small Tattoo</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Extra Custom Details (optional)</label>
+      <input type="text" id="custom" placeholder="e.g. sharp jawline, silver necklace, heterochromia">
+    </div>
+  </div>
+
+  <div class="prompt-box">
+    <label>Generated Prompt</label>
+    <textarea id="prompt" readonly></textarea>
+    <div class="actions">
+      <button class="copy-btn" id="copyBtn">Copy Prompt</button>
+      <button class="reset-btn" id="resetBtn">Reset</button>
+    </div>
+  </div>
+
+  <p class="hint">Open this HTML file in any browser. No internet required.</p>
+</div>
+
+<script>
+const heightEl = document.getElementById('height');
+const heightDisplay = document.getElementById('heightDisplay');
+const customEl = document.getElementById('custom');
+const skinPicker = document.getElementById('skinPicker');
+const hairPicker = document.getElementById('hairPicker');
+const promptEl = document.getElementById('prompt');
+const copyBtn = document.getElementById('copyBtn');
+const resetBtn = document.getElementById('resetBtn');
+
+function getRadio(name) {
+  const el = document.querySelector(`input[name="${name}"]:checked`);
+  return el ? el.value : '';
+}
+
+function formatHeight(totalInches) {
+  const feet = Math.floor(totalInches / 12);
+  const inches = totalInches % 12;
+  const display = inches === 0 ? `${feet}'0"` : `${feet}'${inches}"`;
+  const text = inches === 0 ? `${feet} feet tall` : `${feet} feet ${inches} inches tall`;
+  return { display, text };
+}
+
+function updateHeightDisplay() {
+  const { display } = formatHeight(parseInt(heightEl.value));
+  heightDisplay.textContent = display;
+}
+
+function generatePrompt() {
+  const style = getRadio('style');
+  const gender = getRadio('gender');
+  const age = getRadio('age');
+  const { text: height } = formatHeight(parseInt(heightEl.value));
+  const body = getRadio('body');
+  const skin = getRadio('skin');
+  const skinHex = skinPicker.value;
+  const eyes = getRadio('eyes');
+  const expression = getRadio('expression');
+  const hairColor = getRadio('hairColor');
+  const hairHex = hairPicker.value;
+  const hairLength = getRadio('hairLength');
+  const hairType = getRadio('hairType');
+  const clothing = getRadio('clothing');
+  const pose = getRadio('pose');
+  const view = getRadio('view');
+  const custom = customEl.value.trim();
+
+  const details = [];
+  if (document.getElementById('freckles').checked) details.push('light freckles');
+  if (document.getElementById('scar').checked) details.push('small scar on face');
+  if (document.getElementById('glasses').checked) details.push('wearing glasses');
+  if (document.getElementById('earrings').checked) details.push('earrings');
+  if (document.getElementById('tattoo').checked) details.push('small visible tattoo');
+
+  const hairDesc = `${hairLength} ${hairType} ${hairColor} hair (exact color ${hairHex})`;
+  const detailsText = details.length ? ', ' + details.join(', ') : '';
+  const customText = custom ? ', ' + custom : '';
+
+  const prompt = `${style}, soft studio lighting, full body view from head to toe, ${view}, ${pose}, plain white background, ${age} ${gender} fantasy adventurer, height ${height}, ${body} body build, ${skin} skin tone (exact color ${skinHex}), ${eyes} eyes, ${expression} facial expression, ${hairDesc}${detailsText}${customText}, wearing ${clothing}, clear view of face, eyes, skin tone, body proportions and build, character concept art, sharp focus, 8k`;
+
+  promptEl.value = prompt;
+}
+
+function copyPrompt() {
+  promptEl.select();
+  promptEl.setSelectionRange(0, 99999);
+  navigator.clipboard.writeText(promptEl.value).then(() => {
+    const original = copyBtn.textContent;
+    copyBtn.textContent = 'Copied!';
+    copyBtn.classList.add('copied');
+    setTimeout(() => {
+      copyBtn.textContent = original;
+      copyBtn.classList.remove('copied');
+    }, 1800);
+  });
+}
+
+function resetForm() {
+  document.querySelector('input[name="style"][value="Anime character design, high quality, detailed, clean lineart"]').checked = true;
+  document.querySelector('input[name="gender"][value="male"]').checked = true;
+  document.querySelector('input[name="age"][value="young adult"]').checked = true;
+  heightEl.value = 66;
+  updateHeightDisplay();
+  document.querySelector('input[name="body"][value="athletic"]').checked = true;
+  document.querySelector('input[name="skin"][value="medium"]').checked = true;
+  document.querySelector('input[name="eyes"][value="brown"]').checked = true;
+  document.querySelector('input[name="expression"][value="neutral"]').checked = true;
+  document.querySelector('input[name="hairColor"][value="black"]').checked = true;
+  document.querySelector('input[name="hairLength"][value="short"]').checked = true;
+  document.querySelector('input[name="hairType"][value="straight"]').checked = true;
+  document.querySelector('input[name="clothing"][value="simple light clothing (tunic and pants)"]').checked = true;
+  document.querySelector('input[name="pose"][value="standing pose"]').checked = true;
+  document.querySelector('input[name="view"][value="three-quarter angle"]').checked = true;
+  customEl.value = '';
+  skinPicker.value = '#c68642';
+  hairPicker.value = '#000000';
+  ['freckles','scar','glasses','earrings','tattoo'].forEach(id => {
+    document.getElementById(id).checked = false;
+  });
+  generatePrompt();
+}
+
+// Listeners
+document.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener('change', generatePrompt));
+heightEl.addEventListener('input', () => {
+  updateHeightDisplay();
+  generatePrompt();
+});
+customEl.addEventListener('input', generatePrompt);
+skinPicker.addEventListener('input', generatePrompt);
+hairPicker.addEventListener('input', generatePrompt);
+['freckles','scar','glasses','earrings','tattoo'].forEach(id => {
+  document.getElementById(id).addEventListener('change', generatePrompt);
+});
+
+copyBtn.addEventListener('click', copyPrompt);
+resetBtn.addEventListener('click', resetForm);
+
+updateHeightDisplay();
+generatePrompt();
+</script>
+</body>
+</html>
