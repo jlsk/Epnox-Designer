@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weapon & Item Generator</title>
+<style>
+  :root {
+    --bg: #0f0f13;
+    --card: #1a1a22;
+    --border: #2a2a36;
+    --text: #e8e8ef;
+    --muted: #9a9ab0;
+    --accent: #7c5cff;
+    --accent-hover: #6a4be8;
+    --success: #2ecc71;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px;
+  }
+  .container {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+  .subtitle {
+    color: var(--muted);
+    margin-bottom: 24px;
+    font-size: 0.95rem;
+  }
+  .form-grid {
+    display: grid;
+    gap: 20px;
+  }
+  label.section {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .radio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px 12px;
+  }
+  .radio-grid label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.92rem;
+    color: var(--text);
+    cursor: pointer;
+    margin: 0;
+    padding: 6px 4px;
+    border-radius: 6px;
+  }
+  .radio-grid label:hover {
+    background: rgba(124, 92, 255, 0.08);
+  }
+  .radio-grid input {
+    width: auto;
+    accent-color: var(--accent);
+    margin: 0;
+  }
+  .height-display {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-top: 8px;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    height: 6px;
+  }
+  input[type="text"] {
+    width: 100%;
+    padding: 12px 14px;
+    background: #121218;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 1rem;
+    outline: none;
+  }
+  input[type="text"]:focus {
+    border-color: var(--accent);
+  }
+  .check-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    margin-top: 4px;
+  }
+  .check-group label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    color: var(--text);
+    cursor: pointer;
+    margin: 0;
+  }
+  .prompt-box {
+    margin-top: 28px;
+    background: #121218;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .prompt-box label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  textarea {
+    width: 100%;
+    min-height: 200px;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    resize: vertical;
+    outline: none;
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  button {
+    flex: 1;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s ease;
+  }
+  .copy-btn {
+    background: var(--accent);
+    color: white;
+  }
+  .copy-btn:hover { background: var(--accent-hover); }
+  .copy-btn.copied {
+    background: var(--success);
+  }
+  .reset-btn {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .reset-btn:hover { color: var(--text); }
+  .hint {
+    margin-top: 16px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  .section-title {
+    font-size: 0.95rem;
+    color: var(--accent);
+    margin: 16px 0 4px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Weapon & Item Generator</h1>
+  <p class="subtitle">Select options → copy the full Grok Imagine prompt</p>
+
+  <div class="form-grid">
+    <div>
+      <label class="section">Image Style</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="style" value="Clean anime weapon design, high quality, detailed, clean lineart, minimal texture detail, smooth surfaces" checked> Clean Anime</label>
+        <label><input type="radio" name="style" value="High quality anime concept art, detailed, vibrant colors, clean lineart"> Concept Art Anime</label>
+        <label><input type="radio" name="style" value="Semi-realistic anime style, highly detailed, soft lighting"> Semi-Realistic Anime</label>
+        <label><input type="radio" name="style" value="Soft painterly anime style, detailed, gentle lighting, artistic"> Painterly Anime</label>
+        <label><input type="radio" name="style" value="Cel-shaded anime style, bold lines, vibrant colors, game asset"> Cel-Shaded Anime</label>
+        <label><input type="radio" name="style" value="Modern anime key visual style, highly detailed, cinematic lighting"> Key Visual Anime</label>
+        <label><input type="radio" name="style" value="Detailed anime item sheet style, clean, consistent design"> Item Sheet Style</label>
+        <label><input type="radio" name="style" value="Highly realistic weapon, photorealistic materials, detailed metal and textures"> Realistic</label>
+        <label><input type="radio" name="style" value="Lifelike weapon, highly detailed realistic textures, natural lighting, photorealistic materials"> Lifelike</label>
+        <label><input type="radio" name="style" value="Pixel art style, retro 16-bit, crisp pixels, game item aesthetic"> Pixel Art</label>
+        <label><input type="radio" name="style" value="Authentic SNES 16-bit pixel item art, 4bpp limited palette, crisp pixels, Final Fantasy VI style icons"> Pixel Sprite Art</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Category</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="category" value="weapon" checked> Weapon</label>
+        <label><input type="radio" name="category" value="armor"> Armor</label>
+        <label><input type="radio" name="category" value="accessory"> Accessory</label>
+        <label><input type="radio" name="category" value="consumable"> Consumable</label>
+        <label><input type="radio" name="category" value="magical item"> Magical Item</label>
+        <label><input type="radio" name="category" value="tool"> Tool</label>
+        <label><input type="radio" name="category" value="relic"> Relic</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Weapon Type</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="weaponType" value="sword" checked> Sword</label>
+        <label><input type="radio" name="weaponType" value="greatsword"> Greatsword</label>
+        <label><input type="radio" name="weaponType" value="dagger"> Dagger</label>
+        <label><input type="radio" name="weaponType" value="axe"> Axe</label>
+        <label><input type="radio" name="weaponType" value="hammer"> Hammer</label>
+        <label><input type="radio" name="weaponType" value="spear"> Spear</label>
+        <label><input type="radio" name="weaponType" value="bow"> Bow</label>
+        <label><input type="radio" name="weaponType" value="staff"> Staff</label>
+        <label><input type="radio" name="weaponType" value="wand"> Wand</label>
+        <label><input type="radio" name="weaponType" value="mace"> Mace</label>
+        <label><input type="radio" name="weaponType" value="scythe"> Scythe</label>
+        <label><input type="radio" name="weaponType" value="katana"> Katana</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Material</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="material" value="steel" checked> Steel</label>
+        <label><input type="radio" name="material" value="iron"> Iron</label>
+        <label><input type="radio" name="material" value="mithril"> Mithril</label>
+        <label><input type="radio" name="material" value="adamantine"> Adamantine</label>
+        <label><input type="radio" name="material" value="gold"> Gold</label>
+        <label><input type="radio" name="material" value="silver"> Silver</label>
+        <label><input type="radio" name="material" value="bone"> Bone</label>
+        <label><input type="radio" name="material" value="wood"> Wood</label>
+        <label><input type="radio" name="material" value="crystal"> Crystal</label>
+        <label><input type="radio" name="material" value="obsidian"> Obsidian</label>
+        <label><input type="radio" name="material" value="dragon bone"> Dragon Bone</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Primary Color</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="color" value="silver" checked> Silver</label>
+        <label><input type="radio" name="color" value="gold"> Gold</label>
+        <label><input type="radio" name="color" value="black"> Black</label>
+        <label><input type="radio" name="color" value="blue"> Blue</label>
+        <label><input type="radio" name="color" value="red"> Red</label>
+        <label><input type="radio" name="color" value="green"> Green</label>
+        <label><input type="radio" name="color" value="purple"> Purple</label>
+        <label><input type="radio" name="color" value="white"> White</label>
+      </div>
+      <div style="margin-top: 8px;">
+        <label style="font-size: 0.85rem; color: var(--muted);">Custom Color</label>
+        <input type="color" id="colorPicker" value="#c0c0c0" style="width: 60px; height: 36px; border: none; background: transparent; cursor: pointer;">
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Special Features</label>
+      <div class="check-group">
+        <label><input type="checkbox" id="glowing"> Glowing</label>
+        <label><input type="checkbox" id="runes"> Magical Runes</label>
+        <label><input type="checkbox" id="gems"> Gemstones</label>
+        <label><input type="checkbox" id="ornate"> Ornate Design</label>
+        <label><input type="checkbox" id="cursed"> Cursed</label>
+        <label><input type="checkbox" id="ancient"> Ancient</label>
+        <label><input type="checkbox" id="elemental"> Elemental Affinity</label>
+        <label><input type="checkbox" id="dual"> Dual Blades</label>
+      </div>
+    </div>
+
+    <p class="section-title">View</p>
+
+    <div>
+      <label class="section">View / Angle</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="view" value="three-quarter angle" checked> Three-Quarter</label>
+        <label><input type="radio" name="view" value="front view"> Front</label>
+        <label><input type="radio" name="view" value="side view"> Side</label>
+        <label><input type="radio" name="view" value="back view"> Back</label>
+        <label><input type="radio" name="view" value="front view, side view, and back view character turnaround"> Turnaround (Front/Side/Back)</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Layered Output</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="layers" value="" checked> Single Image</label>
+        <label><input type="radio" name="layers" value=", generate as individual separate layers on transparent background: base body layer, hair layer, clothing layer, accessories layer, so each can be used independently"> Separate Layers</label>
+        <label><input type="radio" name="layers" value=", generate as individual separate layers on transparent background with clear separation: body base, hair, clothing, armor, accessories, effects, each as its own isolated layer"> Detailed Separate Layers</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Optional Details</label>
+      <div class="check-group">
+        <label><input type="checkbox" id="freckles"> Freckles</label>
+        <label><input type="checkbox" id="scar"> Small Scar</label>
+        <label><input type="checkbox" id="glasses"> Glasses</label>
+        <label><input type="checkbox" id="earrings"> Earrings</label>
+        <label><input type="checkbox" id="tattoo"> Small Tattoo</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Extra Custom Details (optional)</label>
+      <input type="text" id="custom" placeholder="e.g. sharp jawline, silver necklace, heterochromia">
+    </div>
+  </div>
+
+  <div class="prompt-box">
+    <label>Generated Prompt</label>
+    <textarea id="prompt" readonly></textarea>
+    <div class="actions">
+      <button class="copy-btn" id="copyBtn">Copy Prompt</button>
+      <button class="reset-btn" id="resetBtn">Reset</button>
+    </div>
+  </div>
+
+  <p class="hint">Open this HTML file in any browser. No internet required.</p>
+</div>
+
+<script>
+const customEl = document.getElementById('custom');
+const colorPicker = document.getElementById('colorPicker');
+const promptEl = document.getElementById('prompt');
+const copyBtn = document.getElementById('copyBtn');
+const resetBtn = document.getElementById('resetBtn');
+
+function getRadio(name) {
+  const el = document.querySelector(`input[name="${name}"]:checked`);
+  return el ? el.value : '';
+}
+
+function generatePrompt() {
+  const style = getRadio('style');
+  const category = getRadio('category');
+  const weaponType = getRadio('weaponType');
+  const material = getRadio('material');
+  const color = getRadio('color');
+  const colorHex = colorPicker.value;
+  const view = getRadio('view');
+  const layers = getRadio('layers');
+  const custom = customEl.value.trim();
+
+  const features = [];
+  if (document.getElementById('glowing').checked) features.push('glowing');
+  if (document.getElementById('runes').checked) features.push('magical runes');
+  if (document.getElementById('gems').checked) features.push('gemstones');
+  if (document.getElementById('ornate').checked) features.push('ornate design');
+  if (document.getElementById('cursed').checked) features.push('cursed');
+  if (document.getElementById('ancient').checked) features.push('ancient');
+  if (document.getElementById('elemental').checked) features.push('elemental affinity');
+  if (document.getElementById('dual').checked) features.push('dual blades');
+
+  const featuresText = features.length ? ', ' + features.join(', ') : '';
+  const customText = custom ? ', ' + custom : '';
+
+  const itemDesc = category === 'weapon' ? `${weaponType}` : category;
+
+  const prompt = `${style}, soft studio lighting, isolated on plain white background, ${view}, ${itemDesc} made of ${material}, primary color ${color} (exact color ${colorHex})${featuresText}${customText}, detailed fantasy item concept art, sharp focus, 8k${layers}`;
+
+  promptEl.value = prompt;
+}
+
+function copyPrompt() {
+  promptEl.select();
+  promptEl.setSelectionRange(0, 99999);
+  navigator.clipboard.writeText(promptEl.value).then(() => {
+    const original = copyBtn.textContent;
+    copyBtn.textContent = 'Copied!';
+    copyBtn.classList.add('copied');
+    setTimeout(() => {
+      copyBtn.textContent = original;
+      copyBtn.classList.remove('copied');
+    }, 1800);
+  });
+}
+
+function resetForm() {
+  document.querySelector('input[name="style"][value="Clean anime weapon design, high quality, detailed, clean lineart, minimal texture detail, smooth surfaces"]').checked = true;
+  document.querySelector('input[name="category"][value="weapon"]').checked = true;
+  document.querySelector('input[name="weaponType"][value="sword"]').checked = true;
+  document.querySelector('input[name="material"][value="steel"]').checked = true;
+  document.querySelector('input[name="color"][value="silver"]').checked = true;
+  document.querySelector('input[name="view"][value="three-quarter angle"]').checked = true;
+  document.querySelector('input[name="layers"][value=""]').checked = true;
+  customEl.value = '';
+  colorPicker.value = '#c0c0c0';
+  ['glowing','runes','gems','ornate','cursed','ancient','elemental','dual'].forEach(id => {
+    document.getElementById(id).checked = false;
+  });
+  generatePrompt();
+}
+
+// Listeners
+document.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener('change', generatePrompt));
+customEl.addEventListener('input', generatePrompt);
+colorPicker.addEventListener('input', generatePrompt);
+['glowing','runes','gems','ornate','cursed','ancient','elemental','dual'].forEach(id => {
+  document.getElementById(id).addEventListener('change', generatePrompt);
+});
+
+copyBtn.addEventListener('click', copyPrompt);
+resetBtn.addEventListener('click', resetForm);
+
+generatePrompt();
+</script>
+</body>
+</html>
