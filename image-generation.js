@@ -3,6 +3,7 @@
   const demoOriginPattern = /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/;
   const isLocal = location.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(location.hostname);
   const isDemo = demoOriginPattern.test(location.origin);
+  const isProduction = location.origin === 'https://gen.gamenhuat.com';
   const isHtmlPreview = location.origin === htmlPreviewOrigin;
   const isPreviewBridge = isDemo
     && window.parent !== window
@@ -18,7 +19,13 @@
       const result = await response.json().catch(() => null);
       throw new Error(result?.error || 'Image generation failed. Try again.');
     }
-    return response.blob();
+    if (!response.headers.get('Content-Type')?.startsWith('application/json')) return response.blob();
+
+    const result = await response.json();
+    const image = result?.data?.[0]?.b64_json;
+    if (typeof image !== 'string' || !image) throw new Error('OpenAI returned no image. Try again.');
+    const bytes = Uint8Array.from(atob(image), (char) => char.charCodeAt(0));
+    return new Blob([bytes], { type: 'image/png' });
   }
 
   if (isPreviewBridge) {
@@ -41,7 +48,7 @@
     return;
   }
 
-  if (!isLocal && !isDemo && !isHtmlPreview) return;
+  if (!isLocal && !isDemo && !isHtmlPreview && !isProduction) return;
 
   const demoOrigin = new URLSearchParams(location.hash.slice(1)).get('epnox-demo');
   const hasPreviewDemo = isHtmlPreview && demoOriginPattern.test(demoOrigin ?? '');

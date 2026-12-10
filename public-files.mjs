@@ -1,0 +1,17 @@
+export const publicFiles = new Set([
+  'index.html',
+  'character-prompt-generator.html',
+  'monster-prompt-generator.html',
+  'weapon-item-generator.html',
+  'fantasy-human-generator.html',
+  'modern-drama-generator.html',
+  'head-face-generator.html',
+  'image-generation.js',
+  'image-generation.css',
+  'index1.html',
+  'style.css',
+  'app.js',
+  'app-part1.js',
+  'app-part2.js',
+  'chunks/chunk1.txt',
+]);
