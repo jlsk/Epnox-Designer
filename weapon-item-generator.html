@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Weapon & Item Generator</title>
-<link rel="stylesheet" href="image-generation.css">
 <style>
   :root {
     --bg: #0f0f13;
@@ -192,7 +191,7 @@
 <body>
 <div class="container">
   <h1>Weapon & Item Generator</h1>
-  <p class="subtitle">Choose options to build your image prompt.</p>
+  <p class="subtitle">Select options → copy the full Grok Imagine prompt</p>
 
   <div class="form-grid">
     <div>
@@ -317,11 +316,14 @@
     <div>
       <label class="section">Optional Details</label>
       <div class="check-group">
-        <label><input type="checkbox" id="freckles"> Freckles</label>
-        <label><input type="checkbox" id="scar"> Small Scar</label>
-        <label><input type="checkbox" id="glasses"> Glasses</label>
-        <label><input type="checkbox" id="earrings"> Earrings</label>
-        <label><input type="checkbox" id="tattoo"> Small Tattoo</label>
+        <label><input type="checkbox" id="engraving"> Engraving</label>
+        <label><input type="checkbox" id="gemstones"> Extra Gemstones</label>
+        <label><input type="checkbox" id="wear"> Battle Wear</label>
+        <label><input type="checkbox" id="bloodstains"> Bloodstains</label>
+        <label><input type="checkbox" id="rust"> Rust / Aging</label>
+        <label><input type="checkbox" id="glow"> Extra Glow</label>
+        <label><input type="checkbox" id="highlyOrnate"> Highly Ornate</label>
+        <label><input type="checkbox" id="simple"> Simple / Plain</label>
       </div>
     </div>
 
@@ -335,13 +337,12 @@
     <label>Generated Prompt</label>
     <textarea id="prompt" readonly></textarea>
     <div class="actions">
-      <button type="button" class="generate-image-btn" id="generateImageBtn" hidden>Generate Image</button>
       <button class="copy-btn" id="copyBtn">Copy Prompt</button>
       <button class="reset-btn" id="resetBtn">Reset</button>
     </div>
-    <p class="image-status" id="imageStatus" role="status"></p>
-    <img class="generated-image" id="generatedImage" alt="Image generated from your prompt" hidden>
   </div>
+
+  <p class="hint">Open this HTML file in any browser. No internet required.</p>
 </div>
 
 <script>
@@ -376,6 +377,14 @@ function generatePrompt() {
   if (document.getElementById('ancient').checked) features.push('ancient');
   if (document.getElementById('elemental').checked) features.push('elemental affinity');
   if (document.getElementById('dual').checked) features.push('dual blades');
+  if (document.getElementById('engraving').checked) features.push('with engraving');
+  if (document.getElementById('gemstones').checked) features.push('with extra gemstones');
+  if (document.getElementById('wear').checked) features.push('with battle wear');
+  if (document.getElementById('bloodstains').checked) features.push('with bloodstains');
+  if (document.getElementById('rust').checked) features.push('with rust and aging');
+  if (document.getElementById('glow').checked) features.push('with extra magical glow');
+  if (document.getElementById('highlyOrnate').checked) features.push('highly ornate');
+  if (document.getElementById('simple').checked) features.push('simple plain design');
 
   const featuresText = features.length ? ', ' + features.join(', ') : '';
   const customText = custom ? ', ' + custom : '';
@@ -411,7 +420,7 @@ function resetForm() {
   document.querySelector('input[name="layers"][value=""]').checked = true;
   customEl.value = '';
   colorPicker.value = '#c0c0c0';
-  ['glowing','runes','gems','ornate','cursed','ancient','elemental','dual'].forEach(id => {
+  ['glowing','runes','gems','ornate','cursed','ancient','elemental','dual','engraving','gemstones','wear','bloodstains','rust','glow','highlyOrnate','simple'].forEach(id => {
     document.getElementById(id).checked = false;
   });
   generatePrompt();
@@ -421,7 +430,7 @@ function resetForm() {
 document.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener('change', generatePrompt));
 customEl.addEventListener('input', generatePrompt);
 colorPicker.addEventListener('input', generatePrompt);
-['glowing','runes','gems','ornate','cursed','ancient','elemental','dual'].forEach(id => {
+['glowing','runes','gems','ornate','cursed','ancient','elemental','dual','engraving','gemstones','wear','bloodstains','rust','glow','highlyOrnate','simple'].forEach(id => {
   document.getElementById(id).addEventListener('change', generatePrompt);
 });
 
@@ -430,6 +439,5 @@ resetBtn.addEventListener('click', resetForm);
 
 generatePrompt();
 </script>
-<script src="image-generation.js" defer></script>
 </body>
 </html>
