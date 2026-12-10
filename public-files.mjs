@@ -6,6 +6,7 @@ export const publicFiles = new Set([
   'fantasy-human-generator.html',
   'modern-drama-generator.html',
   'head-face-generator.html',
+  'scene-background-generator.html',
   'image-generation.js',
   'image-generation.css',
   'index1.html',
