@@ -43,8 +43,35 @@
   }
   .subtitle {
     color: var(--muted);
-    margin-bottom: 36px;
+    margin-bottom: 12px;
     font-size: 1.05rem;
+  }
+  .budget-status {
+    margin: 0 0 22px;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+  }
+  .subtitle:has(+ .budget-status[hidden]) { margin-bottom: 36px; }
+  .budget-figures:not([hidden]) {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 9px;
+  }
+  .budget-status strong {
+    color: #d7caff;
+    font-weight: 650;
+  }
+  @media (max-width: 530px) {
+    .budget-status { font-size: 0.75rem; }
+    .budget-figures:not([hidden]) {
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .budget-divider { display: none; }
   }
   .links {
     display: grid;
@@ -85,6 +112,14 @@
 <div class="container">
   <h1>Epnox Generators</h1>
   <p class="subtitle">Choose a generator to build an image prompt.</p>
+  <p class="budget-status" id="budgetStatus" role="status" hidden>
+    <span id="budgetMessage">Loading budget and daily limit…</span>
+    <span class="budget-figures" id="budgetFigures" hidden>
+      <span>Est. budget left <strong id="budgetRemaining"></strong> of <span id="budgetLimit"></span> USD<span id="budgetIncomplete" hidden> (incomplete)</span></span>
+      <span class="budget-divider" aria-hidden="true">·</span>
+      <span><strong id="dailyRemaining"></strong> image requests left today</span>
+    </span>
+  </p>
 
   <div class="links">
     <a href="character-prompt-generator.html">
@@ -117,5 +152,38 @@
   <p class="hint" style="margin-top: 8px; font-size: 0.75rem;">Version 2026.12.10.1324</p>
 </div>
 <script src="image-generation.js" defer></script>
+<script>
+  (() => {
+    if (location.protocol === 'file:' || location.origin === 'https://htmlpreview.github.io') return;
+
+    const status = document.getElementById('budgetStatus');
+    const message = document.getElementById('budgetMessage');
+    const figures = document.getElementById('budgetFigures');
+    const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+    status.hidden = false;
+
+    window.addEventListener('pageshow', async () => {
+      try {
+        const response = await fetch('/api/budget', { signal: AbortSignal.timeout(5_000) });
+        if (!response.ok) throw new Error('Budget status unavailable');
+        const { budgetLimitCents, budgetRemainingCents, estimateIncomplete, dailyLimit, dailyRemaining } = await response.json();
+        if (![budgetLimitCents, budgetRemainingCents, dailyLimit, dailyRemaining].every(Number.isSafeInteger)) {
+          throw new Error('Invalid budget status');
+        }
+
+        document.getElementById('budgetRemaining').textContent = dollars.format(budgetRemainingCents / 100);
+        document.getElementById('budgetLimit').textContent = `$${budgetLimitCents / 100}`;
+        document.getElementById('budgetIncomplete').hidden = !estimateIncomplete;
+        document.getElementById('dailyRemaining').textContent = `${dailyRemaining} of ${dailyLimit}`;
+        message.hidden = true;
+        figures.hidden = false;
+      } catch {
+        figures.hidden = true;
+        message.textContent = 'Budget and daily limit unavailable.';
+        message.hidden = false;
+      }
+    });
+  })();
+</script>
 </body>
 </html>
