@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Head & Face Generator</title>
+<style>
+  :root {
+    --bg: #0f0f13;
+    --card: #1a1a22;
+    --border: #2a2a36;
+    --text: #e8e8ef;
+    --muted: #9a9ab0;
+    --accent: #7c5cff;
+    --accent-hover: #6a4be8;
+    --success: #2ecc71;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px;
+  }
+  .container {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+  .subtitle {
+    color: var(--muted);
+    margin-bottom: 24px;
+    font-size: 0.95rem;
+  }
+  .form-grid {
+    display: grid;
+    gap: 20px;
+  }
+  label.section {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .radio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px 12px;
+  }
+  .radio-grid label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.92rem;
+    color: var(--text);
+    cursor: pointer;
+    margin: 0;
+    padding: 6px 4px;
+    border-radius: 6px;
+  }
+  .radio-grid label:hover {
+    background: rgba(124, 92, 255, 0.08);
+  }
+  .radio-grid input {
+    width: auto;
+    accent-color: var(--accent);
+    margin: 0;
+  }
+  .height-display {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-top: 8px;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    height: 6px;
+  }
+  input[type="text"] {
+    width: 100%;
+    padding: 12px 14px;
+    background: #121218;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 1rem;
+    outline: none;
+  }
+  input[type="text"]:focus {
+    border-color: var(--accent);
+  }
+  .check-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    margin-top: 4px;
+  }
+  .check-group label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    color: var(--text);
+    cursor: pointer;
+    margin: 0;
+  }
+  .prompt-box {
+    margin-top: 28px;
+    background: #121218;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .prompt-box label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  textarea {
+    width: 100%;
+    min-height: 200px;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    resize: vertical;
+    outline: none;
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  button {
+    flex: 1;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s ease;
+  }
+  .copy-btn {
+    background: var(--accent);
+    color: white;
+  }
+  .copy-btn:hover { background: var(--accent-hover); }
+  .copy-btn.copied {
+    background: var(--success);
+  }
+  .reset-btn {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .reset-btn:hover { color: var(--text); }
+  .hint {
+    margin-top: 16px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  .section-title {
+    font-size: 0.95rem;
+    color: var(--accent);
+    margin: 16px 0 4px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Head & Face Generator</h1>
+  <p class="subtitle">Select options → copy the full Grok Imagine prompt</p>
+
+  <div class="form-grid">
+    <div>
+      <label class="section">Image Style</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="style" value="Photorealistic head portrait, high quality, natural lighting, detailed skin texture" checked> Photorealistic</label>
+        <label><input type="radio" name="style" value="Cinematic realistic headshot, soft lighting, shallow depth of field, professional portrait"> Cinematic</label>
+        <label><input type="radio" name="style" value="Highly realistic human head, natural skin, detailed features, studio lighting"> Realistic Studio</label>
+        <label><input type="radio" name="style" value="Lifelike character head, photorealistic, natural expressions, detailed skin"> Lifelike</label>
+        <label><input type="radio" name="style" value="Semi-realistic digital art head, detailed, natural colors, soft lighting"> Semi-Realistic</label>
+        <label><input type="radio" name="style" value="Clean realistic concept art head, detailed, natural proportions"> Concept Art</label>
+        <label><input type="radio" name="style" value="Anime character head, high quality, detailed, clean lineart"> Clean Anime</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">View</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="view" value="front view" checked> Front</label>
+        <label><input type="radio" name="view" value="side view"> Side</label>
+        <label><input type="radio" name="view" value="back view"> Back</label>
+        <label><input type="radio" name="view" value="three-quarter angle"> Three-Quarter</label>
+        <label><input type="radio" name="view" value="front view, side view, and back view"> All 3 (Front/Side/Back)</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Ethnicity</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="ethnicity" value="East Asian" checked> East Asian</label>
+        <label><input type="radio" name="ethnicity" value="Chinese"> Chinese</label>
+        <label><input type="radio" name="ethnicity" value="Japanese"> Japanese</label>
+        <label><input type="radio" name="ethnicity" value="Southeast Asian"> Southeast Asian</label>
+        <label><input type="radio" name="ethnicity" value="South Asian"> South Asian</label>
+        <label><input type="radio" name="ethnicity" value="White / Caucasian"> White / Caucasian</label>
+        <label><input type="radio" name="ethnicity" value="Black / African"> Black / African</label>
+        <label><input type="radio" name="ethnicity" value="Hispanic / Latino"> Hispanic / Latino</label>
+        <label><input type="radio" name="ethnicity" value="Middle Eastern"> Middle Eastern</label>
+        <label><input type="radio" name="ethnicity" value="Mixed / Multiracial"> Mixed / Multiracial</label>
+        <label><input type="radio" name="ethnicity" value="Indigenous"> Indigenous</label>
+        <label><input type="radio" name="ethnicity" value="Pacific Islander"> Pacific Islander</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Gender</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="gender" value="male" checked> Male</label>
+        <label><input type="radio" name="gender" value="female"> Female</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Apparent Age</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="age" value="child"> Child</label>
+        <label><input type="radio" name="age" value="teen"> Teen</label>
+        <label><input type="radio" name="age" value="late teens"> Late Teens</label>
+        <label><input type="radio" name="age" value="young adult" checked> Young Adult</label>
+        <label><input type="radio" name="age" value="adult"> Adult</label>
+        <label><input type="radio" name="age" value="mature adult"> Mature Adult</label>
+        <label><input type="radio" name="age" value="old"> Old</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Apparent Age</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="skin" value="pale"> Pale</label>
+        <label><input type="radio" name="skin" value="fair"> Fair</label>
+        <label><input type="radio" name="skin" value="light"> Light</label>
+        <label><input type="radio" name="skin" value="medium" checked> Medium</label>
+        <label><input type="radio" name="skin" value="tan"> Tan</label>
+        <label><input type="radio" name="skin" value="olive"> Olive</label>
+        <label><input type="radio" name="skin" value="brown"> Brown</label>
+        <label><input type="radio" name="skin" value="dark brown"> Dark Brown</label>
+        <label><input type="radio" name="skin" value="dark"> Dark</label>
+        <label><input type="radio" name="skin" value="deep"> Deep</label>
+      </div>
+      <div style="margin-top: 8px;">
+        <label style="font-size: 0.85rem; color: var(--muted);">Custom Skin Color</label>
+        <input type="color" id="skinPicker" value="#c68642" style="width: 60px; height: 36px; border: none; background: transparent; cursor: pointer;">
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Face Shape</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="faceShape" value="oval" checked> Oval</label>
+        <label><input type="radio" name="faceShape" value="round"> Round</label>
+        <label><input type="radio" name="faceShape" value="square"> Square</label>
+        <label><input type="radio" name="faceShape" value="heart-shaped"> Heart</label>
+        <label><input type="radio" name="faceShape" value="diamond"> Diamond</label>
+        <label><input type="radio" name="faceShape" value="oblong"> Oblong</label>
+        <label><input type="radio" name="faceShape" value="triangular"> Triangular</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Jawline</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="jawline" value="soft jawline" checked> Soft</label>
+        <label><input type="radio" name="jawline" value="defined jawline"> Defined</label>
+        <label><input type="radio" name="jawline" value="sharp jawline"> Sharp</label>
+        <label><input type="radio" name="jawline" value="strong jawline"> Strong</label>
+        <label><input type="radio" name="jawline" value="rounded jawline"> Rounded</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Nose</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="nose" value="straight nose" checked> Straight</label>
+        <label><input type="radio" name="nose" value="small nose"> Small</label>
+        <label><input type="radio" name="nose" value="large nose"> Large</label>
+        <label><input type="radio" name="nose" value="button nose"> Button</label>
+        <label><input type="radio" name="nose" value="aquiline nose"> Aquiline</label>
+        <label><input type="radio" name="nose" value="wide nose"> Wide</label>
+        <label><input type="radio" name="nose" value="narrow nose"> Narrow</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Lips</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="lips" value="medium lips" checked> Medium</label>
+        <label><input type="radio" name="lips" value="full lips"> Full</label>
+        <label><input type="radio" name="lips" value="thin lips"> Thin</label>
+        <label><input type="radio" name="lips" value="plump lips"> Plump</label>
+        <label><input type="radio" name="lips" value="wide lips"> Wide</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Eyebrows</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="eyebrows" value="natural eyebrows" checked> Natural</label>
+        <label><input type="radio" name="eyebrows" value="thick eyebrows"> Thick</label>
+        <label><input type="radio" name="eyebrows" value="thin eyebrows"> Thin</label>
+        <label><input type="radio" name="eyebrows" value="arched eyebrows"> Arched</label>
+        <label><input type="radio" name="eyebrows" value="straight eyebrows"> Straight</label>
+        <label><input type="radio" name="eyebrows" value="bushy eyebrows"> Bushy</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Facial Hair</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="facialHair" value="" checked> None</label>
+        <label><input type="radio" name="facialHair" value="light stubble"> Light Stubble</label>
+        <label><input type="radio" name="facialHair" value="short beard"> Short Beard</label>
+        <label><input type="radio" name="facialHair" value="full beard"> Full Beard</label>
+        <label><input type="radio" name="facialHair" value="mustache"> Mustache</label>
+        <label><input type="radio" name="facialHair" value="goatee"> Goatee</label>
+        <label><input type="radio" name="facialHair" value="clean shaven"> Clean Shaven</label>
+      </div>
+    </div>
+      <div class="radio-grid">
+        <label><input type="radio" name="eyes" value="brown" checked> Brown</label>
+        <label><input type="radio" name="eyes" value="dark brown"> Dark Brown</label>
+        <label><input type="radio" name="eyes" value="black"> Black</label>
+        <label><input type="radio" name="eyes" value="blue"> Blue</label>
+        <label><input type="radio" name="eyes" value="light blue"> Light Blue</label>
+        <label><input type="radio" name="eyes" value="green"> Green</label>
+        <label><input type="radio" name="eyes" value="hazel"> Hazel</label>
+        <label><input type="radio" name="eyes" value="amber"> Amber</label>
+        <label><input type="radio" name="eyes" value="gray"> Gray</label>
+        <label><input type="radio" name="eyes" value="violet"> Violet</label>
+        <label><input type="radio" name="eyes" value="red"> Red</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Facial Expression</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="expression" value="neutral" checked> Neutral</label>
+        <label><input type="radio" name="expression" value="calm"> Calm</label>
+        <label><input type="radio" name="expression" value="slight smile"> Slight Smile</label>
+        <label><input type="radio" name="expression" value="confident"> Confident</label>
+        <label><input type="radio" name="expression" value="serious"> Serious</label>
+        <label><input type="radio" name="expression" value="determined"> Determined</label>
+        <label><input type="radio" name="expression" value="gentle"> Gentle</label>
+        <label><input type="radio" name="expression" value="intense"> Intense</label>
+        <label><input type="radio" name="expression" value="smirking"> Smirking</label>
+        <label><input type="radio" name="expression" value="cold"> Cold</label>
+        <label><input type="radio" name="expression" value="kind"> Kind</label>
+        <label><input type="radio" name="expression" value="stoic"> Stoic</label>
+        <label><input type="radio" name="expression" value="playful"> Playful</label>
+      </div>
+    </div>
+
+    <p class="section-title">Hair</p>
+
+    <div>
+      <label class="section">Hair Color</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="hairColor" value="black" checked> Black</label>
+        <label><input type="radio" name="hairColor" value="dark brown"> Dark Brown</label>
+        <label><input type="radio" name="hairColor" value="brown"> Brown</label>
+        <label><input type="radio" name="hairColor" value="light brown"> Light Brown</label>
+        <label><input type="radio" name="hairColor" value="blonde"> Blonde</label>
+        <label><input type="radio" name="hairColor" value="platinum blonde"> Platinum Blonde</label>
+        <label><input type="radio" name="hairColor" value="silver"> Silver</label>
+        <label><input type="radio" name="hairColor" value="white"> White</label>
+        <label><input type="radio" name="hairColor" value="red"> Red</label>
+        <label><input type="radio" name="hairColor" value="auburn"> Auburn</label>
+        <label><input type="radio" name="hairColor" value="copper"> Copper</label>
+        <label><input type="radio" name="hairColor" value="blue"> Blue</label>
+        <label><input type="radio" name="hairColor" value="light blue"> Light Blue</label>
+        <label><input type="radio" name="hairColor" value="teal"> Teal</label>
+        <label><input type="radio" name="hairColor" value="green"> Green</label>
+        <label><input type="radio" name="hairColor" value="pink"> Pink</label>
+        <label><input type="radio" name="hairColor" value="purple"> Purple</label>
+        <label><input type="radio" name="hairColor" value="lavender"> Lavender</label>
+        <label><input type="radio" name="hairColor" value="orange"> Orange</label>
+        <label><input type="radio" name="hairColor" value="gray"> Gray</label>
+        <label><input type="radio" name="hairColor" value="ash brown"> Ash Brown</label>
+        <label><input type="radio" name="hairColor" value="multicolor"> Multicolor</label>
+      </div>
+      <div style="margin-top: 8px;">
+        <label style="font-size: 0.85rem; color: var(--muted);">Custom Hair Color</label>
+        <input type="color" id="hairPicker" value="#000000" style="width: 60px; height: 36px; border: none; background: transparent; cursor: pointer;">
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Hair Length</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="hairLength" value="bald"> Bald</label>
+        <label><input type="radio" name="hairLength" value="very short"> Very Short</label>
+        <label><input type="radio" name="hairLength" value="short" checked> Short</label>
+        <label><input type="radio" name="hairLength" value="medium length"> Medium Length</label>
+        <label><input type="radio" name="hairLength" value="shoulder length"> Shoulder Length</label>
+        <label><input type="radio" name="hairLength" value="long"> Long</label>
+        <label><input type="radio" name="hairLength" value="very long"> Very Long</label>
+        <label><input type="radio" name="hairLength" value="waist length"> Waist Length</label>
+        <label><input type="radio" name="hairLength" value="floor length"> Floor Length</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Hair Type / Style</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="hairType" value="straight" checked> Straight</label>
+        <label><input type="radio" name="hairType" value="wavy"> Wavy</label>
+        <label><input type="radio" name="hairType" value="curly"> Curly</label>
+        <label><input type="radio" name="hairType" value="coily"> Coily</label>
+        <label><input type="radio" name="hairType" value="messy"> Messy</label>
+        <label><input type="radio" name="hairType" value="spiky"> Spiky</label>
+        <label><input type="radio" name="hairType" value="ponytail"> Ponytail</label>
+        <label><input type="radio" name="hairType" value="high ponytail"> High Ponytail</label>
+        <label><input type="radio" name="hairType" value="low ponytail"> Low Ponytail</label>
+        <label><input type="radio" name="hairType" value="twin tails"> Twin Tails</label>
+        <label><input type="radio" name="hairType" value="braided"> Braided</label>
+        <label><input type="radio" name="hairType" value="side braid"> Side Braid</label>
+        <label><input type="radio" name="hairType" value="crown braid"> Crown Braid</label>
+        <label><input type="radio" name="hairType" value="bun"> Bun</label>
+        <label><input type="radio" name="hairType" value="messy bun"> Messy Bun</label>
+        <label><input type="radio" name="hairType" value="half-up half-down"> Half-Up Half-Down</label>
+        <label><input type="radio" name="hairType" value="tied back"> Tied Back</label>
+        <label><input type="radio" name="hairType" value="loose"> Loose</label>
+        <label><input type="radio" name="hairType" value="with bangs"> With Bangs</label>
+        <label><input type="radio" name="hairType" value="side-swept bangs"> Side-Swept Bangs</label>
+        <label><input type="radio" name="hairType" value="undercut"> Undercut</label>
+        <label><input type="radio" name="hairType" value="mohawk"> Mohawk</label>
+        <label><input type="radio" name="hairType" value="afro"> Afro</label>
+        <label><input type="radio" name="hairType" value="dreadlocks"> Dreadlocks</label>
+        <label><input type="radio" name="hairType" value="pixie cut"> Pixie Cut</label>
+        <label><input type="radio" name="hairType" value="bob cut"> Bob Cut</label>
+        <label><input type="radio" name="hairType" value="layered"> Layered</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Accessories</label>
+      <div class="check-group">
+        <label><input type="checkbox" id="glasses"> Glasses</label>
+        <label><input type="checkbox" id="sunglasses"> Sunglasses</label>
+        <label><input type="checkbox" id="earrings"> Earrings</label>
+        <label><input type="checkbox" id="necklace"> Necklace</label>
+        <label><input type="checkbox" id="headband"> Headband</label>
+        <label><input type="checkbox" id="hat"> Hat</label>
+        <label><input type="checkbox" id="hairpin"> Hair Pin</label>
+        <label><input type="checkbox" id="scarf"> Scarf</label>
+        <label><input type="checkbox" id="faceMask"> Face Mask</label>
+        <label><input type="checkbox" id="piercing"> Facial Piercing</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Facial Details</label>
+      <div class="check-group">
+        <label><input type="checkbox" id="freckles"> Freckles</label>
+        <label><input type="checkbox" id="scar"> Small Scar</label>
+        <label><input type="checkbox" id="mole"> Mole</label>
+        <label><input type="checkbox" id="tattoo"> Small Tattoo</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Extra Custom Details (optional)</label>
+      <input type="text" id="custom" placeholder="e.g. sharp jawline, silver necklace, heterochromia">
+    </div>
+  </div>
+
+  <div class="prompt-box">
+    <label>Generated Prompt</label>
+    <textarea id="prompt" readonly></textarea>
+    <div class="actions">
+      <button class="copy-btn" id="copyBtn">Copy Prompt</button>
+      <button class="reset-btn" id="resetBtn">Reset</button>
+    </div>
+  </div>
+
+  <p class="hint">Open this HTML file in any browser. No internet required.</p>
+</div>
+
+<script>
+const heightDisplay = document.getElementById('heightDisplay');
+const customEl = document.getElementById('custom');
+const skinPicker = document.getElementById('skinPicker');
+const hairPicker = document.getElementById('hairPicker');
+const promptEl = document.getElementById('prompt');
+const copyBtn = document.getElementById('copyBtn');
+const resetBtn = document.getElementById('resetBtn');
+
+function getRadio(name) {
+  const el = document.querySelector(`input[name="${name}"]:checked`);
+  return el ? el.value : '';
+}
+
+function generatePrompt() {
+  const style = getRadio('style');
+  const ethnicity = getRadio('ethnicity');
+  const gender = getRadio('gender');
+  const age = getRadio('age');
+  const skin = getRadio('skin');
+  const skinHex = skinPicker.value;
+  const faceShape = getRadio('faceShape');
+  const jawline = getRadio('jawline');
+  const nose = getRadio('nose');
+  const lips = getRadio('lips');
+  const eyebrows = getRadio('eyebrows');
+  const facialHair = getRadio('facialHair');
+  const eyes = getRadio('eyes');
+  const expression = getRadio('expression');
+  const hairColor = getRadio('hairColor');
+  const hairHex = hairPicker.value;
+  const hairLength = getRadio('hairLength');
+  const hairType = getRadio('hairType');
+  const view = getRadio('view');
+  const layers = getRadio('layers');
+  const custom = customEl.value.trim();
+
+  const details = [];
+  if (document.getElementById('freckles').checked) details.push('light freckles');
+  if (document.getElementById('scar').checked) details.push('small scar on face');
+  if (document.getElementById('mole').checked) details.push('small mole');
+  if (document.getElementById('tattoo').checked) details.push('small visible tattoo');
+  if (document.getElementById('glasses').checked) details.push('wearing glasses');
+  if (document.getElementById('sunglasses').checked) details.push('wearing sunglasses');
+  if (document.getElementById('earrings').checked) details.push('earrings');
+  if (document.getElementById('necklace').checked) details.push('necklace');
+  if (document.getElementById('headband').checked) details.push('headband');
+  if (document.getElementById('hat').checked) details.push('wearing a hat');
+  if (document.getElementById('hairpin').checked) details.push('hair pin');
+  if (document.getElementById('scarf').checked) details.push('scarf');
+  if (document.getElementById('faceMask').checked) details.push('face mask');
+  if (document.getElementById('piercing').checked) details.push('facial piercing');
+
+  const hairDesc = `${hairLength} ${hairType} ${hairColor} hair (exact color ${hairHex})`;
+  const facialDetails = [faceShape + ' face', jawline, nose, lips, eyebrows];
+  if (facialHair) facialDetails.push(facialHair);
+  const facialText = facialDetails.join(', ');
+  const detailsText = details.length ? ', ' + details.join(', ') : '';
+  const customText = custom ? ', ' + custom : '';
+
+  const prompt = `${style}, soft studio lighting, ${view}, plain white background, ${age} ${gender} ${ethnicity} person, ${skin} skin tone (exact color ${skinHex}), ${eyes} eyes, ${expression} facial expression, ${facialText}, ${hairDesc}${detailsText}${customText}, detailed head and face, clear facial features, realistic portrait, sharp focus, 8k${layers}`;
+
+  promptEl.value = prompt;
+}
+
+function copyPrompt() {
+  promptEl.select();
+  promptEl.setSelectionRange(0, 99999);
+  navigator.clipboard.writeText(promptEl.value).then(() => {
+    const original = copyBtn.textContent;
+    copyBtn.textContent = 'Copied!';
+    copyBtn.classList.add('copied');
+    setTimeout(() => {
+      copyBtn.textContent = original;
+      copyBtn.classList.remove('copied');
+    }, 1800);
+  });
+}
+
+function resetForm() {
+  document.querySelector('input[name="style"][value="Photorealistic head portrait, high quality, natural lighting, detailed skin texture"]').checked = true;
+  document.querySelector('input[name="ethnicity"][value="East Asian"]').checked = true;
+  document.querySelector('input[name="gender"][value="male"]').checked = true;
+  document.querySelector('input[name="age"][value="young adult"]').checked = true;
+  document.querySelector('input[name="skin"][value="medium"]').checked = true;
+  document.querySelector('input[name="faceShape"][value="oval"]').checked = true;
+  document.querySelector('input[name="jawline"][value="soft jawline"]').checked = true;
+  document.querySelector('input[name="nose"][value="straight nose"]').checked = true;
+  document.querySelector('input[name="lips"][value="medium lips"]').checked = true;
+  document.querySelector('input[name="eyebrows"][value="natural eyebrows"]').checked = true;
+  document.querySelector('input[name="facialHair"][value=""]').checked = true;
+  document.querySelector('input[name="eyes"][value="brown"]').checked = true;
+  document.querySelector('input[name="expression"][value="neutral"]').checked = true;
+  document.querySelector('input[name="hairColor"][value="black"]').checked = true;
+  document.querySelector('input[name="hairLength"][value="short"]').checked = true;
+  document.querySelector('input[name="hairType"][value="straight"]').checked = true;
+  document.querySelector('input[name="view"][value="front view head portrait"]').checked = true;
+  document.querySelector('input[name="layers"][value=""]').checked = true;
+  customEl.value = '';
+  skinPicker.value = '#c68642';
+  hairPicker.value = '#000000';
+  ['freckles','scar','mole','tattoo','glasses','sunglasses','earrings','necklace','headband','hat','hairpin','scarf','faceMask','piercing'].forEach(id => {
+    document.getElementById(id).checked = false;
+  });
+  generatePrompt();
+}
+
+// Listeners
+document.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener('change', generatePrompt));
+customEl.addEventListener('input', generatePrompt);
+skinPicker.addEventListener('input', generatePrompt);
+hairPicker.addEventListener('input', generatePrompt);
+['freckles','scar','mole','tattoo','glasses','sunglasses','earrings','necklace','headband','hat','hairpin','scarf','faceMask','piercing'].forEach(id => {
+  document.getElementById(id).addEventListener('change', generatePrompt);
+});
+
+copyBtn.addEventListener('click', copyPrompt);
+resetBtn.addEventListener('click', resetForm);
+
+generatePrompt();
+</script>
+</body>
+</html>
