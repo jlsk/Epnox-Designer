@@ -5,6 +5,24 @@ export const promptTooLarge = {
 };
 
 const imageApiUrl = 'https://api.openai.com/v1/images/generations';
+const imageModel = 'gpt-image-2.6-flare';
+// Dollars per million tokens are also microdollars per token.
+// https://developers.openai.com/api/docs/models/gpt-image-2.6-flare
+const textInputRate = 5;
+const imageInputRate = 8;
+const imageOutputRate = 30;
+
+export function imageCostMicros(usage) {
+  const textInput = usage?.input_tokens_details?.text_tokens;
+  const imageInput = usage?.input_tokens_details?.image_tokens;
+  const imageOutput = usage?.output_tokens_details?.image_tokens ?? usage?.output_tokens;
+  if (![textInput, imageInput, imageOutput].every((count) => Number.isSafeInteger(count) && count >= 0)) {
+    return null;
+  }
+
+  const cost = textInput * textInputRate + imageInput * imageInputRate + imageOutput * imageOutputRate;
+  return Number.isSafeInteger(cost) ? cost : null;
+}
 
 export function parsePrompt(text) {
   let body;
@@ -49,7 +67,7 @@ export async function requestOpenAIImage(prompt, { apiKey, fetchImage = fetch, t
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-image-2.6-flare',
+        model: imageModel,
         prompt,
         n: 1,
         size: '1024x1024',

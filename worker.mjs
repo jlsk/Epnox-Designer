@@ -1,14 +1,26 @@
 import { DurableObject } from 'cloudflare:workers';
-import { maxBodyBytes, parsePrompt, promptTooLarge, requestOpenAIImage } from './openai-image.mjs';
+import { imageCostMicros, maxBodyBytes, parsePrompt, promptTooLarge, requestOpenAIImage } from './openai-image.mjs';
 
 const dailyLimit = 20;
+const monthlyBudgetCents = 2_000;
+const microsPerCent = 10_000;
 const malaysiaOffsetMs = 8 * 60 * 60 * 1000; // Malaysia is UTC+08:00 year-round.
+
+function malaysiaDay() {
+  return new Date(Date.now() + malaysiaOffsetMs).toISOString().slice(0, 10);
+}
 
 export class ImageBudget extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.ctx.storage.sql.exec(
       'CREATE TABLE IF NOT EXISTS image_budget (day TEXT PRIMARY KEY, used INTEGER NOT NULL)',
+    );
+    this.ctx.storage.sql.exec(
+      `CREATE TABLE IF NOT EXISTS image_spend (
+         day TEXT NOT NULL, slot INTEGER NOT NULL, cost_micros INTEGER,
+         PRIMARY KEY (day, slot)
+       )`,
     );
   }
 
@@ -19,7 +31,34 @@ export class ImageBudget extends DurableObject {
        RETURNING used`,
       day, dailyLimit,
     );
-    return updated.toArray().length === 1;
+    return updated.toArray()[0]?.used ?? null;
+  }
+
+  recordSpend(day, slot, costMicros) {
+    this.ctx.storage.sql.exec(
+      `INSERT INTO image_spend (day, slot, cost_micros) VALUES (?, ?, ?)
+       ON CONFLICT (day, slot) DO NOTHING`,
+      day, slot, costMicros,
+    );
+  }
+
+  status(day) {
+    const sql = this.ctx.storage.sql;
+    const used = sql.exec('SELECT used FROM image_budget WHERE day = ?', day).toArray()[0]?.used ?? 0;
+    const monthStart = `${day.slice(0, 7)}-01`;
+    const { spent, incomplete } = sql.exec(
+      `SELECT COALESCE(SUM(cost_micros), 0) AS spent, COUNT(*) - COUNT(cost_micros) AS incomplete
+       FROM image_spend WHERE day BETWEEN ? AND ?`,
+      monthStart, day,
+    ).one();
+
+    return {
+      budgetLimitCents: monthlyBudgetCents,
+      budgetRemainingCents: Math.max(0, Math.round(monthlyBudgetCents - spent / microsPerCent)),
+      estimateIncomplete: incomplete > 0,
+      dailyLimit,
+      dailyRemaining: Math.max(0, dailyLimit - used),
+    };
   }
 }
 
@@ -52,7 +91,7 @@ async function readPrompt(request) {
   }
 }
 
-async function generateImage(request, env, origin) {
+async function generateImage(request, env, origin, ctx) {
   if (request.method !== 'POST') {
     return sendError(405, 'Use POST to generate an image.', { Allow: 'POST' });
   }
@@ -69,9 +108,10 @@ async function generateImage(request, env, origin) {
   const apiKey = env.OPENAI_API_KEY?.trim();
   if (!apiKey) return sendError(503, 'Image generation is waiting for the site owner to configure OpenAI.');
 
-  const day = new Date(Date.now() + malaysiaOffsetMs).toISOString().slice(0, 10);
+  const day = malaysiaDay();
   const budget = env.IMAGE_BUDGET.getByName('public');
-  if (!await budget.reserve(day)) {
+  const slot = await budget.reserve(day);
+  if (slot === null) {
     return sendError(429, 'All 20 image requests for today have been used. The limit resets at midnight Malaysia time.');
   }
 
@@ -82,18 +122,34 @@ async function generateImage(request, env, origin) {
     return sendError(502, 'OpenAI returned no image. Try again.');
   }
 
-  // Stream the image data so the Worker doesn't need to decode a large PNG on its CPU budget.
+  // Forward the original stream while recording usage independently of the image delivery.
+  ctx.waitUntil(response.clone().json()
+    .catch(() => null)
+    .then((body) => budget.recordSpend(day, slot, imageCostMicros(body?.usage)))
+    .catch(() => console.error('Could not record Epnox image spend.')));
+
   return new Response(response.body, {
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
   });
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/budget') {
+      if (request.method !== 'GET') {
+        return sendError(405, 'Use GET to read budget status.', { Allow: 'GET' });
+      }
+      try {
+        const budget = await env.IMAGE_BUDGET.getByName('public').status(malaysiaDay());
+        return Response.json(budget, { headers: { 'Cache-Control': 'no-store' } });
+      } catch {
+        return sendError(503, 'Epnox budget status is temporarily unavailable.');
+      }
+    }
     if (url.pathname === '/api/generate-image') {
       try {
-        return await generateImage(request, env, url.origin);
+        return await generateImage(request, env, url.origin, ctx);
       } catch {
         return sendError(503, 'Image generation is temporarily unavailable. Try again in a moment.');
       }
