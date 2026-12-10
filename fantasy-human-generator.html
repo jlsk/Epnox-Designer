@@ -431,6 +431,10 @@
         <label><input type="radio" name="clothing" value="ornate ceremonial robes"> Ornate Ceremonial Robes</label>
         <label><input type="radio" name="clothing" value="fine silk noble clothing"> Fine Silk Noble Clothing</label>
         <label><input type="radio" name="clothing" value="regal formal suit with cape"> Regal Formal Suit with Cape</label>
+        <label><input type="radio" name="clothing" value="elegant wedding gown"> Wedding Gown</label>
+        <label><input type="radio" name="clothing" value="bikini"> Bikini</label>
+        <label><input type="radio" name="clothing" value="swimwear"> Swimwear</label>
+        <label><input type="radio" name="clothing" value="white t-shirt and black shorts"> White Tee & Black Shorts</label>
         <label><input type="radio" name="clothing" value="elaborate royal gown"> Elaborate Royal Gown</label>
         <label><input type="radio" name="clothing" value="wealthy merchant clothing with jewelry"> Wealthy Merchant Clothing</label>
         <label><input type="radio" name="clothing" value="high-class aristocratic outfit"> High-Class Aristocratic Outfit</label>
@@ -457,7 +461,27 @@
         <label><input type="radio" name="view" value="front view"> Front</label>
         <label><input type="radio" name="view" value="side view"> Side</label>
         <label><input type="radio" name="view" value="back view"> Back</label>
-        <label><input type="radio" name="view" value="front view, side view, and back view character turnaround"> Turnaround (Front/Side/Back)</label>
+        <label><input type="radio" name="view" value="front view, side view, and back view"> All 3 (Front/Side/Back)</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Shoes</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="shoes" value="leather boots" checked> Leather Boots</label>
+        <label><input type="radio" name="shoes" value="formal dress shoes"> Dress Shoes</label>
+        <label><input type="radio" name="shoes" value="high heels"> High Heels</label>
+        <label><input type="radio" name="shoes" value="sneakers"> Sneakers</label>
+        <label><input type="radio" name="shoes" value="sandals"> Sandals</label>
+        <label><input type="radio" name="shoes" value="flats"> Flats</label>
+        <label><input type="radio" name="shoes" value="ankle boots"> Ankle Boots</label>
+        <label><input type="radio" name="shoes" value="barefoot"> Barefoot</label>
+      </div>
+    </div>
+      <div class="radio-grid">
+        <label><input type="radio" name="background" value="plain white background" checked> White</label>
+        <label><input type="radio" name="background" value="solid green background"> Green</label>
+        <label><input type="radio" name="background" value="transparent background"> Transparent</label>
       </div>
     </div>
 
@@ -545,6 +569,8 @@ function generatePrompt() {
   const clothing = getRadio('clothing');
   const pose = getRadio('pose');
   const view = getRadio('view');
+  const shoes = getRadio('shoes');
+  const background = getRadio('background');
   const layers = getRadio('layers');
   const custom = customEl.value.trim();
 
@@ -559,7 +585,7 @@ function generatePrompt() {
   const detailsText = details.length ? ', ' + details.join(', ') : '';
   const customText = custom ? ', ' + custom : '';
 
-  const prompt = `${style}, soft studio lighting, full body view from head to toe, ${view}, ${pose}, plain white background, ${age} ${gender} ${ethnicity} person, height ${height}, ${body} body build, ${skin} skin tone (exact color ${skinHex}), ${eyes} eyes, ${expression} facial expression, ${hairDesc}${detailsText}${customText}, wearing ${clothing}, clear view of face, eyes, skin tone, body proportions and build, realistic character concept, sharp focus, 8k${layers}`;
+  const prompt = `${style}, soft studio lighting, full body view from head to toe, ${view}, ${pose}, ${background}, ${age} ${gender} ${ethnicity} person, height ${height}, ${body} body build, ${skin} skin tone (exact color ${skinHex}), ${eyes} eyes, ${expression} facial expression, ${hairDesc}${detailsText}${customText}, wearing ${clothing}, ${shoes}, clear view of face, eyes, skin tone, body proportions and build, realistic character concept, sharp focus, 8k${layers}`;
 
   promptEl.value = prompt;
 }
@@ -595,6 +621,8 @@ function resetForm() {
   document.querySelector('input[name="clothing"][value="simple light clothing (tunic and pants)"]').checked = true;
   document.querySelector('input[name="pose"][value="standing pose"]').checked = true;
   document.querySelector('input[name="view"][value="three-quarter angle"]').checked = true;
+  document.querySelector('input[name="background"][value="plain white background"]').checked = true;
+  document.querySelector('input[name="shoes"][value="leather boots"]').checked = true;
   document.querySelector('input[name="layers"][value=""]').checked = true;
   customEl.value = '';
   skinPicker.value = '#c68642';
