@@ -1,0 +1,51 @@
+.generate-image-btn {
+  background: var(--accent);
+  color: white;
+}
+
+.generate-image-btn:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.generate-image-btn:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.image-generation-enabled .copy-btn:not(.copied) {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.image-generation-enabled .copy-btn:hover:not(.copied) {
+  border-color: var(--accent);
+}
+
+.image-status:not(:empty) {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.image-status:empty {
+  margin: 0;
+}
+
+.generated-image:not([hidden]) {
+  display: block;
+  max-width: 100%;
+  max-height: 640px;
+  margin: 12px auto 0;
+  border-radius: 10px;
+}
+
+@media (max-width: 540px) {
+  .image-generation-enabled {
+    flex-wrap: wrap;
+  }
+
+  .generate-image-btn {
+    flex-basis: 100%;
+  }
+}

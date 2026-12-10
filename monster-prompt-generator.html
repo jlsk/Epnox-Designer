@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Clean Anime Monster Prompt Generator</title>
+<link rel="stylesheet" href="image-generation.css">
 <style>
   :root {
     --bg: #0f0f13;
@@ -191,7 +192,7 @@
 <body>
 <div class="container">
   <h1>Monster Generator</h1>
-  <p class="subtitle">Select options → copy the full Grok Imagine prompt</p>
+  <p class="subtitle">Choose options to build your image prompt.</p>
 
   <div class="form-grid">
     <div>
@@ -364,12 +365,13 @@
     <label>Generated Prompt</label>
     <textarea id="prompt" readonly></textarea>
     <div class="actions">
+      <button type="button" class="generate-image-btn" id="generateImageBtn" hidden>Generate Image</button>
       <button class="copy-btn" id="copyBtn">Copy Prompt</button>
       <button class="reset-btn" id="resetBtn">Reset</button>
     </div>
+    <p class="image-status" id="imageStatus" role="status"></p>
+    <img class="generated-image" id="generatedImage" alt="Image generated from your prompt" hidden>
   </div>
-
-  <p class="hint">Open this HTML file in any browser. No internet required.</p>
 </div>
 
 <script>
@@ -462,5 +464,6 @@ resetBtn.addEventListener('click', resetForm);
 
 generatePrompt();
 </script>
+<script src="image-generation.js" defer></script>
 </body>
 </html>
