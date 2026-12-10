@@ -1,0 +1,24 @@
+{
+  "name": "epnox-designer",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-10",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "gen.gamenhuat.com", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "run_worker_first": ["/", "/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "IMAGE_BUDGET", "class_name": "ImageBudget" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["ImageBudget"] }
+  ]
+}

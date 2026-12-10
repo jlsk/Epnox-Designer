@@ -3,24 +3,8 @@ import { createServer } from 'node:http';
 import { extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseEnv } from 'node:util';
-
-const publicFiles = new Set([
-  'index.html',
-  'character-prompt-generator.html',
-  'monster-prompt-generator.html',
-  'weapon-item-generator.html',
-  'fantasy-human-generator.html',
-  'modern-drama-generator.html',
-  'head-face-generator.html',
-  'image-generation.js',
-  'image-generation.css',
-  'index1.html',
-  'style.css',
-  'app.js',
-  'app-part1.js',
-  'app-part2.js',
-  'chunks/chunk1.txt',
-]);
+import { maxBodyBytes, parsePrompt, promptTooLarge, requestOpenAIImage } from './openai-image.mjs';
+import { publicFiles } from './public-files.mjs';
 
 const contentTypes = {
   '.html': 'text/html; charset=utf-8',
@@ -28,9 +12,6 @@ const contentTypes = {
   '.css': 'text/css; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
 };
-
-const maxBodyBytes = 256 * 1024;
-const imageApiUrl = 'https://api.openai.com/v1/images/generations';
 
 function sendError(response, status, message) {
   response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -58,42 +39,12 @@ async function readPrompt(request) {
     size += chunk.length;
     if (size > maxBodyBytes) {
       request.resume();
-      return { status: 413, error: 'The prompt is too large. Shorten your custom details.' };
+      return promptTooLarge;
     }
     chunks.push(chunk);
   }
 
-  let body;
-  try {
-    body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-  } catch {
-    return { status: 400, error: 'The image request is not valid JSON.' };
-  }
-
-  const prompt = typeof body?.prompt === 'string' ? body.prompt.trim() : '';
-  if (prompt.length === 0 || prompt.length > 32_000) {
-    return { status: 400, error: 'Enter a prompt of 1 to 32,000 characters.' };
-  }
-  return { prompt };
-}
-
-function openAIError(status, code) {
-  if (code === 'billing_hard_limit_reached' || code === 'insufficient_quota') {
-    return [429, 'Your OpenAI project has no available quota. Check its API billing and limits.'];
-  }
-  if (status === 401) {
-    return [503, 'OpenAI rejected the API key. Update OPENAI_API_KEY in .env.local and try again.'];
-  }
-  if (status === 403 || code === 'model_not_found') {
-    return [503, 'This OpenAI project cannot access the image model. Check model access and organization verification.'];
-  }
-  if (status === 429) {
-    return [429, 'OpenAI is receiving too many requests. Wait a moment and try again.'];
-  }
-  if (status === 400 || status === 422) {
-    return [422, 'OpenAI could not generate an image from this prompt. Try changing your options or custom details.'];
-  }
-  return [502, 'OpenAI image generation is unavailable. Try again in a moment.'];
+  return parsePrompt(Buffer.concat(chunks).toString('utf8'));
 }
 
 async function generateImage(request, response, apiKey, fetchImage, timeoutMs) {
@@ -117,36 +68,10 @@ async function generateImage(request, response, apiKey, fetchImage, timeoutMs) {
     return sendError(response, 503, 'Add OPENAI_API_KEY to .env.local, then click Generate Image again.');
   }
 
-  let result;
-  let body;
-  try {
-    result = await fetchImage(imageApiUrl, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${key}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'gpt-image-2.6-flare',
-        prompt,
-        n: 1,
-        size: '1024x1024',
-        quality: 'medium',
-        output_format: 'png',
-      }),
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-    body = await result.json();
-  } catch (error) {
-    if (error.name === 'TimeoutError' || error.name === 'AbortError') {
-      return sendError(response, 504, 'Image generation took too long. Try again.');
-    }
-    return sendError(response, 502, 'The server could not get an image from OpenAI. Try again.');
-  }
-  if (!result.ok) {
-    return sendError(response, ...openAIError(result.status, body?.error?.code));
-  }
+  const result = await requestOpenAIImage(prompt, { apiKey: key, fetchImage, timeoutMs });
+  if (result.error) return sendError(response, result.status, result.error);
 
+  const body = await result.response.json().catch(() => null);
   const image = body?.data?.[0]?.b64_json;
   if (typeof image !== 'string' || image.length === 0) {
     return sendError(response, 502, 'OpenAI returned no image. Try again.');

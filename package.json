@@ -2,9 +2,13 @@
   "name": "epnox-designer",
   "private": true,
   "scripts": {
-    "start": "node server.mjs"
+    "start": "node server.mjs",
+    "build:worker": "node build-worker.mjs"
   },
   "engines": {
     "node": ">=22.21.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.172.1"
   }
 }
