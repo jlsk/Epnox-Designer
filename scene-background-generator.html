@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scene & Background Generator</title>
+<link rel="stylesheet" href="image-generation.css">
+<style>
+  :root {
+    --bg: #0f0f13;
+    --card: #1a1a22;
+    --border: #2a2a36;
+    --text: #e8e8ef;
+    --muted: #9a9ab0;
+    --accent: #7c5cff;
+    --accent-hover: #6a4be8;
+    --success: #2ecc71;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px;
+  }
+  .container {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+  .subtitle {
+    color: var(--muted);
+    margin-bottom: 24px;
+    font-size: 0.95rem;
+  }
+  .form-grid {
+    display: grid;
+    gap: 20px;
+  }
+  label.section {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .radio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px 12px;
+  }
+  .radio-grid label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.92rem;
+    color: var(--text);
+    cursor: pointer;
+    margin: 0;
+    padding: 6px 4px;
+    border-radius: 6px;
+  }
+  .radio-grid label:hover {
+    background: rgba(124, 92, 255, 0.08);
+  }
+  .radio-grid input {
+    width: auto;
+    accent-color: var(--accent);
+    margin: 0;
+  }
+  .height-display {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-top: 8px;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    height: 6px;
+  }
+  input[type="text"] {
+    width: 100%;
+    padding: 12px 14px;
+    background: #121218;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 1rem;
+    outline: none;
+  }
+  input[type="text"]:focus {
+    border-color: var(--accent);
+  }
+  .check-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    margin-top: 4px;
+  }
+  .check-group label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    color: var(--text);
+    cursor: pointer;
+    margin: 0;
+  }
+  .prompt-box {
+    margin-top: 28px;
+    background: #121218;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .prompt-box label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  textarea {
+    width: 100%;
+    min-height: 200px;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    resize: vertical;
+    outline: none;
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  button {
+    flex: 1;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s ease;
+  }
+  .copy-btn {
+    background: var(--accent);
+    color: white;
+  }
+  .copy-btn:hover { background: var(--accent-hover); }
+  .copy-btn.copied {
+    background: var(--success);
+  }
+  .reset-btn {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .reset-btn:hover { color: var(--text); }
+  .hint {
+    margin-top: 16px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  .section-title {
+    font-size: 0.95rem;
+    color: var(--accent);
+    margin: 16px 0 4px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Scene & Background Generator</h1>
+  <p class="subtitle">Choose options to build your image prompt.</p>
+
+  <div class="form-grid">
+    <div>
+      <label class="section">Image Style</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="style" value="Cinematic environment concept art, highly detailed, atmospheric lighting" checked> Cinematic</label>
+        <label><input type="radio" name="style" value="Photorealistic environment, natural lighting, detailed textures"> Photorealistic</label>
+        <label><input type="radio" name="style" value="Anime background art, detailed, soft lighting, clean"> Anime Background</label>
+        <label><input type="radio" name="style" value="Fantasy concept art environment, detailed, dramatic lighting"> Fantasy Concept Art</label>
+        <label><input type="radio" name="style" value="Painterly environment, detailed, artistic, atmospheric"> Painterly</label>
+        <label><input type="radio" name="style" value="Game environment concept art, detailed, clean, consistent"> Game Concept</label>
+        <label><input type="radio" name="style" value="Wide establishing shot, cinematic, detailed environment"> Establishing Shot</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Scene Type</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="sceneType" value="interior" checked> Interior</label>
+        <label><input type="radio" name="sceneType" value="exterior"> Exterior</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Setting Type</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="settingType" value="modern" checked> Modern</label>
+        <label><input type="radio" name="settingType" value="sci-fi"> Sci-Fi</label>
+        <label><input type="radio" name="settingType" value="fantasy"> Fantasy</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Location</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="setting" value="modern city street" checked> City Street</label>
+        <label><input type="radio" name="setting" value="modern apartment interior"> Apartment</label>
+        <label><input type="radio" name="setting" value="office building"> Office</label>
+        <label><input type="radio" name="setting" value="modern living room"> Living Room</label>
+        <label><input type="radio" name="setting" value="kitchen"> Kitchen</label>
+        <label><input type="radio" name="setting" value="bedroom"> Bedroom</label>
+        <label><input type="radio" name="setting" value="cafe"> Cafe</label>
+        <label><input type="radio" name="setting" value="park"> Park</label>
+        <label><input type="radio" name="setting" value="suburban house"> Suburban House</label>
+        <label><input type="radio" name="setting" value="shopping mall"> Shopping Mall</label>
+        <label><input type="radio" name="setting" value="spaceship interior"> Spaceship Interior</label>
+        <label><input type="radio" name="setting" value="futuristic city"> Futuristic City</label>
+        <label><input type="radio" name="setting" value="space station"> Space Station</label>
+        <label><input type="radio" name="setting" value="alien planet surface"> Alien Planet</label>
+        <label><input type="radio" name="setting" value="cyberpunk street"> Cyberpunk Street</label>
+        <label><input type="radio" name="setting" value="high-tech laboratory"> Laboratory</label>
+        <label><input type="radio" name="setting" value="spaceport"> Spaceport</label>
+        <label><input type="radio" name="setting" value="futuristic apartment"> Futuristic Apartment</label>
+        <label><input type="radio" name="setting" value="ancient forest"> Ancient Forest</label>
+        <label><input type="radio" name="setting" value="mountain range"> Mountain Range</label>
+        <label><input type="radio" name="setting" value="desert landscape"> Desert</label>
+        <label><input type="radio" name="setting" value="medieval castle"> Medieval Castle</label>
+        <label><input type="radio" name="setting" value="fantasy city"> Fantasy City</label>
+        <label><input type="radio" name="setting" value="abandoned ruins"> Abandoned Ruins</label>
+        <label><input type="radio" name="setting" value="cave interior"> Cave</label>
+        <label><input type="radio" name="setting" value="throne room"> Throne Room</label>
+        <label><input type="radio" name="setting" value="battlefield"> Battlefield</label>
+        <label><input type="radio" name="setting" value="magical forest"> Magical Forest</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Time of Day</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="time" value="daytime" checked> Daytime</label>
+        <label><input type="radio" name="time" value="sunset"> Sunset</label>
+        <label><input type="radio" name="time" value="sunrise"> Sunrise</label>
+        <label><input type="radio" name="time" value="night"> Night</label>
+        <label><input type="radio" name="time" value="twilight"> Twilight</label>
+        <label><input type="radio" name="time" value="golden hour"> Golden Hour</label>
+        <label><input type="radio" name="time" value="overcast"> Overcast</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Weather / Atmosphere</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="weather" value="clear skies" checked> Clear</label>
+        <label><input type="radio" name="weather" value="foggy"> Foggy</label>
+        <label><input type="radio" name="weather" value="rainy"> Rainy</label>
+        <label><input type="radio" name="weather" value="stormy"> Stormy</label>
+        <label><input type="radio" name="weather" value="snowing"> Snowing</label>
+        <label><input type="radio" name="weather" value="misty"> Misty</label>
+        <label><input type="radio" name="weather" value="dramatic clouds"> Dramatic Clouds</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Mood</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="mood" value="peaceful" checked> Peaceful</label>
+        <label><input type="radio" name="mood" value="mysterious"> Mysterious</label>
+        <label><input type="radio" name="mood" value="epic"> Epic</label>
+        <label><input type="radio" name="mood" value="dark"> Dark</label>
+        <label><input type="radio" name="mood" value="serene"> Serene</label>
+        <label><input type="radio" name="mood" value="ominous"> Ominous</label>
+        <label><input type="radio" name="mood" value="magical"> Magical</label>
+        <label><input type="radio" name="mood" value="desolate"> Desolate</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">View / Composition</label>
+      <div class="radio-grid">
+        <label><input type="radio" name="view" value="wide establishing shot" checked> Wide Shot</label>
+        <label><input type="radio" name="view" value="medium shot"> Medium Shot</label>
+        <label><input type="radio" name="view" value="aerial view"> Aerial View</label>
+        <label><input type="radio" name="view" value="low angle"> Low Angle</label>
+        <label><input type="radio" name="view" value="eye level"> Eye Level</label>
+        <label><input type="radio" name="view" value="panoramic view"> Panoramic</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Furniture / Props</label>
+      <div class="check-group">
+        <label><input type="checkbox" id="table"> Table</label>
+        <label><input type="checkbox" id="chairs"> Chairs</label>
+        <label><input type="checkbox" id="bed"> Bed</label>
+        <label><input type="checkbox" id="sofa"> Sofa</label>
+        <label><input type="checkbox" id="bookshelf"> Bookshelf</label>
+        <label><input type="checkbox" id="desk"> Desk</label>
+        <label><input type="checkbox" id="throne"> Throne</label>
+        <label><input type="checkbox" id="chest"> Treasure Chest</label>
+        <label><input type="checkbox" id="fireplace"> Fireplace</label>
+        <label><input type="checkbox" id="lanterns"> Lanterns</label>
+        <label><input type="checkbox" id="candles"> Candles</label>
+        <label><input type="checkbox" id="rug"> Rug / Carpet</label>
+        <label><input type="checkbox" id="curtains"> Curtains</label>
+        <label><input type="checkbox" id="barrels"> Barrels</label>
+        <label><input type="checkbox" id="weapons"> Weapon Rack</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="section">Extra Custom Details (optional)</label>
+      <input type="text" id="custom" placeholder="e.g. neon signs, floating islands, rain on windows">
+    </div>
+  </div>
+
+  <div class="prompt-box">
+    <label>Generated Prompt</label>
+    <textarea id="prompt" readonly></textarea>
+    <div class="actions">
+      <button type="button" class="generate-image-btn" id="generateImageBtn" hidden>Generate Image</button>
+      <button class="copy-btn" id="copyBtn">Copy Prompt</button>
+      <button class="reset-btn" id="resetBtn">Reset</button>
+    </div>
+    <p class="image-status" id="imageStatus" role="status"></p>
+    <img class="generated-image" id="generatedImage" alt="Image generated from your prompt" hidden>
+  </div>
+</div>
+
+<script>
+const customEl = document.getElementById('custom');
+const promptEl = document.getElementById('prompt');
+const copyBtn = document.getElementById('copyBtn');
+const resetBtn = document.getElementById('resetBtn');
+
+function getRadio(name) {
+  const el = document.querySelector(`input[name="${name}"]:checked`);
+  return el ? el.value : '';
+}
+
+function generatePrompt() {
+  const style = getRadio('style');
+  const sceneType = getRadio('sceneType');
+  const settingType = getRadio('settingType');
+  const setting = getRadio('setting');
+  const time = getRadio('time');
+  const weather = getRadio('weather');
+  const mood = getRadio('mood');
+  const view = getRadio('view');
+  const custom = customEl.value.trim();
+
+  const furniture = [];
+  if (document.getElementById('table').checked) furniture.push('table');
+  if (document.getElementById('chairs').checked) furniture.push('chairs');
+  if (document.getElementById('bed').checked) furniture.push('bed');
+  if (document.getElementById('sofa').checked) furniture.push('sofa');
+  if (document.getElementById('bookshelf').checked) furniture.push('bookshelf');
+  if (document.getElementById('desk').checked) furniture.push('desk');
+  if (document.getElementById('throne').checked) furniture.push('throne');
+  if (document.getElementById('chest').checked) furniture.push('treasure chest');
+  if (document.getElementById('fireplace').checked) furniture.push('fireplace');
+  if (document.getElementById('lanterns').checked) furniture.push('lanterns');
+  if (document.getElementById('candles').checked) furniture.push('candles');
+  if (document.getElementById('rug').checked) furniture.push('rug');
+  if (document.getElementById('curtains').checked) furniture.push('curtains');
+  if (document.getElementById('barrels').checked) furniture.push('barrels');
+  if (document.getElementById('weapons').checked) furniture.push('weapon rack');
+
+  const furnitureText = furniture.length ? ', with ' + furniture.join(', ') : '';
+  const customText = custom ? ', ' + custom : '';
+
+  const prompt = `${style}, ${view}, ${sceneType} scene, ${settingType} ${setting}, ${time}, ${weather}, ${mood} atmosphere${furnitureText}${customText}, detailed environment, background reference, no characters, sharp focus, 8k`;
+
+  promptEl.value = prompt;
+}
+
+function copyPrompt() {
+  promptEl.select();
+  promptEl.setSelectionRange(0, 99999);
+  navigator.clipboard.writeText(promptEl.value).then(() => {
+    const original = copyBtn.textContent;
+    copyBtn.textContent = 'Copied!';
+    copyBtn.classList.add('copied');
+    setTimeout(() => {
+      copyBtn.textContent = original;
+      copyBtn.classList.remove('copied');
+    }, 1800);
+  });
+}
+
+function resetForm() {
+  document.querySelector('input[name="style"][value="Cinematic environment concept art, highly detailed, atmospheric lighting"]').checked = true;
+  document.querySelector('input[name="sceneType"][value="interior"]').checked = true;
+  document.querySelector('input[name="settingType"][value="modern"]').checked = true;
+  document.querySelector('input[name="setting"][value="modern city street"]').checked = true;
+  document.querySelector('input[name="time"][value="daytime"]').checked = true;
+  document.querySelector('input[name="weather"][value="clear skies"]').checked = true;
+  document.querySelector('input[name="mood"][value="peaceful"]').checked = true;
+  document.querySelector('input[name="view"][value="wide establishing shot"]').checked = true;
+  customEl.value = '';
+  ['table','chairs','bed','sofa','bookshelf','desk','throne','chest','fireplace','lanterns','candles','rug','curtains','barrels','weapons'].forEach(id => {
+    document.getElementById(id).checked = false;
+  });
+  generatePrompt();
+}
+
+// Listeners
+document.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener('change', generatePrompt));
+customEl.addEventListener('input', generatePrompt);
+['table','chairs','bed','sofa','bookshelf','desk','throne','chest','fireplace','lanterns','candles','rug','curtains','barrels','weapons'].forEach(id => {
+  document.getElementById(id).addEventListener('change', generatePrompt);
+});
+
+copyBtn.addEventListener('click', copyPrompt);
+resetBtn.addEventListener('click', resetForm);
+
+generatePrompt();
+</script>
+<script src="image-generation.js" defer></script>
+</body>
+</html>
